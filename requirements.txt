@@ -1,0 +1,4 @@
+# LedgerMind - Python libraries this project needs
+# Install them all with:  python -m pip install -r requirements.txt
+
+pandas==3.1.2    # reads the raw data files and cleans the tables
