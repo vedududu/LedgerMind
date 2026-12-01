@@ -1,0 +1,20 @@
+# Python virtual environment
+.venv/
+
+# Secret keys (Groq API key)
+.env
+
+# Python cache files
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Windows folder-settings file
+desktop.ini
+
+# Bank data: downloaded files and the database we build from them
+data/raw/
+data/*.db
+
+# Study-guide PDFs
+*.pdf
