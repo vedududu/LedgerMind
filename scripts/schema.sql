@@ -84,3 +84,22 @@ CREATE INDEX idx_account_users_account     ON account_users (account_id);
 CREATE INDEX idx_cards_account_user        ON cards (account_user_id);
 CREATE INDEX idx_loans_account             ON loans (account_id);
 CREATE INDEX idx_standing_orders_account   ON standing_orders (account_id);
+
+
+-- ===== MADE-UP (synthetic) layer: see scripts/synthetic_merchants.py =====
+-- The real data has no merchant names, so these two tables are invented for the demo.
+
+CREATE TABLE merchants (
+    merchant_id       INTEGER PRIMARY KEY,
+    merchant_name     TEXT NOT NULL,
+    merchant_category TEXT NOT NULL
+);
+
+CREATE TABLE card_payments (
+    transaction_id INTEGER PRIMARY KEY REFERENCES transactions (transaction_id),
+    card_id        INTEGER NOT NULL REFERENCES cards (card_id),
+    merchant_id    INTEGER NOT NULL REFERENCES merchants (merchant_id)
+);
+
+CREATE INDEX idx_card_payments_card     ON card_payments (card_id);
+CREATE INDEX idx_card_payments_merchant ON card_payments (merchant_id);

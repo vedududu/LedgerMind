@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from synthetic_merchants import make_card_payments, make_merchants
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = PROJECT_ROOT / "data" / "raw"
 DB_PATH = PROJECT_ROOT / "data" / "ledgermind.db"
@@ -251,6 +253,11 @@ def main():
         "loans": clean_loans(),
         "standing_orders": clean_standing_orders(),
     }
+    print("Adding the made-up merchant layer...")
+    tables["merchants"] = make_merchants()
+    tables["card_payments"] = make_card_payments(
+        tables["transactions"], tables["account_users"], tables["cards"], tables["merchants"]
+    )
     print("Saving to the database...")
     save_database(tables)
 

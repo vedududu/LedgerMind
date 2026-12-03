@@ -1,0 +1,5 @@
+# LedgerMind - extra tools needed only while developing (not by the app itself)
+# Install them all with:  python -m pip install -r requirements-dev.txt
+
+-r requirements.txt    # everything the app needs, plus:
+pytest==9.2.0          # runs our automatic tests
