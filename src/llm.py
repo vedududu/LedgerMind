@@ -21,6 +21,7 @@ PROVIDERS = {
     },
 }
 PROVIDER = "groq"  # the one we use now
+MAX_RETRIES = 6  # if the free tier says "too many tokens this minute", wait and try again (up to 6 times)
 
 _client = None  # the connection, made the first time we need it
 
@@ -33,7 +34,7 @@ def get_client():
         key = os.getenv(settings["key_name"])
         if not key:
             raise RuntimeError(f"No {settings['key_name']} found. Put it in the .env file in the project root.")
-        _client = OpenAI(api_key=key, base_url=settings["base_url"])
+        _client = OpenAI(api_key=key, base_url=settings["base_url"], max_retries=MAX_RETRIES)
     return _client
 
 
