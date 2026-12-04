@@ -4,3 +4,4 @@
 pandas==3.1.2          # reads the raw data files and cleans the tables
 openai==3.63.0         # talks to the AI (Groq speaks the same language as OpenAI)
 python-dotenv==1.2.4   # reads the secret Groq key from the .env file
+sqlglot==30.37.0       # reads SQL properly, so the guardrails can check the AI's queries
