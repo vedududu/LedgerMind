@@ -15,6 +15,15 @@ from src.sql_agent.sql_writer import BANK_TODAY
 REVIEW_RULES = f"""You review SQLite queries written for a bank employee's question.
 Today is {BANK_TODAY}.
 
+Facts about this bank's data (do not report a problem that these facts rule out):
+- Every client uses exactly one account. Every account has exactly one 'owner' in account_users,
+  and may also have one 'authorised_user'. So a JOIN to account_users counts each account once
+  only if it keeps role = 'owner' (or picks one client).
+- Every account has at most one loan and at most one card.
+- Every account has at least one transaction. There is no balance column anywhere else: an account's
+  current balance is the balance_after of its latest transaction.
+- An account can have several transactions on the same date.
+
 Step 1: Say in one plain sentence what the SQL really returns, reading only the SQL.
 Step 2: Compare that with the question. Look for: a wrong filter value or date range,
         a missing or extra condition, the wrong thing counted or summed, a JOIN that can

@@ -27,8 +27,14 @@ TABLE_NOTES = {
                      "one 'authorised_user'. When joining accounts to clients, add role = 'owner' "
                      "so each account is counted once.",
     "cards": "Only owners have cards. At most one card per account.",
-    "transactions": "Every money movement on an account. amount is never negative: "
-                    "direction says if money came in (credit) or went out (debit).",
+        "transactions": "Every money movement on an account. amount is never negative: "
+                    "direction says if money came in (credit) or went out (debit). "
+                    "Every account has at least one transaction. "
+                    "balance_after is the account's balance just after that transaction. "
+                    "An account's CURRENT balance is the balance_after of its latest transaction. "
+                    "One account can have several transactions on the same date, so pick exactly one row "
+                    "per account with ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY transaction_date DESC, "
+                    "transaction_id DESC) = 1. Never join back on the latest date: that counts some accounts twice.",
     "loans": "At most one loan per account.",
     "standing_orders": "Repeating payments an account has set up, such as monthly bills.",
     "merchants": "MADE-UP shops added for the demo (not in the original bank data).",
