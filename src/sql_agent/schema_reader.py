@@ -27,7 +27,7 @@ TABLE_NOTES = {
                      "one 'authorised_user'. When joining accounts to clients, add role = 'owner' "
                      "so each account is counted once.",
     "cards": "Only owners have cards. At most one card per account.",
-        "transactions": "Every money movement on an account. amount is never negative: "
+    "transactions": "Every money movement on an account. amount is never negative: "
                     "direction says if money came in (credit) or went out (debit). "
                     "Every account has at least one transaction. "
                     "balance_after is the account's balance just after that transaction. "
