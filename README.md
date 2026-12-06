@@ -6,7 +6,9 @@ It refuses what it cannot or must not answer, and asks back when a question is t
 
 > **Status:** Part A (the Text-to-SQL agent) is complete. Part B (a multi-agent layer with LangGraph, a supervisor
 > and human approval) has started: the **policy search** that the documents agent will use is built and measured
-> (see [Policy search](#policy-search-part-b-phase-0)).
+> (see [Policy search](#policy-search-part-b-phase-0)), and the LangGraph building blocks, including the
+> **pause for human approval**, are built and tested on small toy graphs (see
+> [LangGraph building blocks](#langgraph-building-blocks-part-b-phase-1)).
 
 ## Results: SQL agent (held-out exam)
 
@@ -72,6 +74,37 @@ flowchart LR
 Questions using the policy's own words almost always find the right section first (held-out: 13/14); reworded
 questions are harder (15/18). The misses are in [evals/results](evals/results) and in the limitations below.
 
+## LangGraph building blocks (Part B, phase 1)
+
+Before the agents are connected, each LangGraph idea the system needs was built on a toy graph with no AI and no
+database ([src/learn/toy_graphs.py](src/learn/toy_graphs.py), checked by
+[tests/test_toy_graphs.py](tests/test_toy_graphs.py)). A graph passes one shared "case file" (the state) from
+step to step; each step returns only the fields it changes.
+
+| Toy | Idea | Where the real system uses it |
+|---|---|---|
+| first graph | state, steps, fixed arrows, `invoke` and `stream` | every agent call |
+| branching | a router reads the state and picks the next step | the supervisor choosing SQL agent, documents agent or both |
+| loop with a limit | retry until a check passes, at most 3 times; a list that only grows (`operator.add`) | retries; the step-by-step trace |
+| pause and resume | `interrupt` + checkpointer + `thread_id` + `Command(resume=...)` | **human approval before any card block or refund** |
+
+The approval toy (a tidied copy of the diagram that `draw_mermaid()` draws from the code):
+
+```mermaid
+flowchart LR
+    S([start]) --> P[prepare_action]
+    P --> H[ask_human<br/>PAUSE: saved by the checkpointer]
+    H -.->|approved| D[do_action]
+    H -.->|rejected| C[cancel_action]
+    D --> E([end])
+    C --> E
+```
+
+Only the exact answer `approve` lets the action run; anything else (`yes please`, `Approve`) cancels it. Several
+cases can wait at the same time, each under its own `thread_id`, and each answer reaches the right case. The
+action itself is a separate step after the pause, because LangGraph re-runs the paused step from its start when it
+resumes.
+
 ## How it works (the SQL agent)
 
 ```mermaid
@@ -133,7 +166,7 @@ Then:
 
 ```powershell
 python -m src.sql_agent.agent "Which 3 districts have the most clients?"   # ask one question
-python -m pytest -q tests                                                  # 159 tests, no AI or internet needed
+python -m pytest -q tests                                                  # 177 tests, no AI or internet needed
 python -m src.evaluation.run_exam evals/practice.json run1                 # sit an exam (uses the AI)
 python -m src.evaluation.report evals/results/practice_run1.json           # its report card
 ```
@@ -144,6 +177,12 @@ Policy search (no API key needed; the two small models download once, about 200 
 python -m src.docs_agent.index                                   # build the search index (about 30 s)
 python -m scripts.try_docs_search                                # ask the policy search your own questions
 python -m src.evaluation.docs_exam evals/docs_practice.json      # the retrieval exam
+```
+
+LangGraph toy graphs (no API key, no models):
+
+```powershell
+python -m src.learn.toy_graphs        # branching, a loop with a limit, and pause-for-approval, step by step
 ```
 
 The AI model is `openai/gpt-oss-120b` on Groq, called through the `openai` Python library
@@ -223,6 +262,7 @@ src/llm.py          one place that talks to the AI provider
 src/sql_agent/      schema reader, SQL writer, guardrails, runner, checks, reviewer, agent
 src/docs_agent/     chunker, embedder, search index (ChromaDB + BM25), hybrid search + reranker + gate
 src/evaluation/     question loaders, grader, exam runners, report cards
+src/learn/          LangGraph toy graphs (learning the building blocks; not used by the app)
 evals/              practice + held-out questions (SQL and policy search), results, tuning log
-tests/              159 pytest tests (fake AI and fake models, tiny test databases)
+tests/              177 pytest tests (fake AI and fake models, tiny test databases)
 ```

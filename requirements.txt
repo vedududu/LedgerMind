@@ -15,3 +15,6 @@ transformers==5.20.2           # the model code that sentence-transformers is bu
 sentence-transformers==6.2.0   # embedder (text -> 384 numbers) and reranker (scores question + chunk)
 chromadb==1.5.9                # vector database: stores chunks + numbers, finds the closest by meaning
 rank-bm25==0.2.2               # keyword search (BM25)
+
+# Part B: connecting the agents into a team
+langgraph==1.2.25              # graphs of steps with shared state, branches, loops and pause/resume
