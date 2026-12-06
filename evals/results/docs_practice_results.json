@@ -1,0 +1,494 @@
+[
+  {
+    "id": "DP01",
+    "category": "direct",
+    "expect": "found",
+    "question": "How much is the statement fee for weekly statements?",
+    "right_chunks": [
+      "fees_and_charges-01"
+    ],
+    "top": [
+      "fees_and_charges-01",
+      "accounts_and_kyc-04",
+      "complaints-05",
+      "fees_and_charges-02",
+      "fees_and_charges-03"
+    ],
+    "rank": 1,
+    "best_score": 6.816
+  },
+  {
+    "id": "DP02",
+    "category": "reworded",
+    "expect": "found",
+    "question": "If I want a statement after every single transaction, what will the bank charge me each time?",
+    "right_chunks": [
+      "fees_and_charges-01"
+    ],
+    "top": [
+      "accounts_and_kyc-04",
+      "fees_and_charges-01",
+      "fees_and_charges-04",
+      "fees_and_charges-03",
+      "complaints-04"
+    ],
+    "rank": 2,
+    "best_score": 3.446
+  },
+  {
+    "id": "DP03",
+    "category": "direct",
+    "expect": "found",
+    "question": "What is the largest single card payment allowed on a gold card?",
+    "right_chunks": [
+      "cards-03"
+    ],
+    "top": [
+      "cards-03",
+      "cards-02",
+      "cards-01",
+      "fees_and_charges-02",
+      "cards-04"
+    ],
+    "rank": 1,
+    "best_score": 8.52
+  },
+  {
+    "id": "DP04",
+    "category": "reworded",
+    "expect": "found",
+    "question": "My classic card was declined at a shop for a ₹6,000 purchase. Why?",
+    "right_chunks": [
+      "cards-03"
+    ],
+    "top": [
+      "cards-03",
+      "fees_and_charges-02",
+      "cards-02",
+      "card_disputes_and_refunds-06",
+      "loans-02"
+    ],
+    "rank": 1,
+    "best_score": 3.199
+  },
+  {
+    "id": "DP05",
+    "category": "direct",
+    "expect": "found",
+    "question": "Within how many days must a card payment dispute be raised?",
+    "right_chunks": [
+      "card_disputes_and_refunds-02"
+    ],
+    "top": [
+      "card_disputes_and_refunds-02",
+      "card_disputes_and_refunds-03",
+      "card_disputes_and_refunds-06",
+      "card_disputes_and_refunds-04",
+      "fraud_and_card_blocking-05"
+    ],
+    "rank": 1,
+    "best_score": 10.241
+  },
+  {
+    "id": "DP06",
+    "category": "reworded",
+    "expect": "found",
+    "question": "A customer spotted a wrong charge from three months ago. Is it too late to get that money back?",
+    "right_chunks": [
+      "card_disputes_and_refunds-02",
+      "fraud_and_card_blocking-05"
+    ],
+    "top": [
+      "complaints-05",
+      "card_disputes_and_refunds-01",
+      "loans-05",
+      "fees_and_charges-05",
+      "fraud_and_card_blocking-04"
+    ],
+    "rank": null,
+    "best_score": -4.806
+  },
+  {
+    "id": "DP07",
+    "category": "direct",
+    "expect": "found",
+    "question": "Can an AI assistant block a card without a human approving it?",
+    "right_chunks": [
+      "fraud_and_card_blocking-03"
+    ],
+    "top": [
+      "fraud_and_card_blocking-03",
+      "card_disputes_and_refunds-05",
+      "fraud_and_card_blocking-02",
+      "fraud_and_card_blocking-04",
+      "fraud_and_card_blocking-01"
+    ],
+    "rank": 1,
+    "best_score": 8.973
+  },
+  {
+    "id": "DP08",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Who has to sign off before money is given back for a disputed purchase?",
+    "right_chunks": [
+      "card_disputes_and_refunds-05"
+    ],
+    "top": [
+      "card_disputes_and_refunds-04",
+      "card_disputes_and_refunds-06",
+      "card_disputes_and_refunds-01",
+      "card_disputes_and_refunds-05",
+      "loans-01"
+    ],
+    "rank": 4,
+    "best_score": -0.764
+  },
+  {
+    "id": "DP09",
+    "category": "direct",
+    "expect": "found",
+    "question": "What loan durations does the bank offer?",
+    "right_chunks": [
+      "loans-02"
+    ],
+    "top": [
+      "loans-02",
+      "loans-03",
+      "loans-01",
+      "card_disputes_and_refunds-06",
+      "loans-05"
+    ],
+    "rank": 1,
+    "best_score": 6.065
+  },
+  {
+    "id": "DP10",
+    "category": "reworded",
+    "expect": "found",
+    "question": "How is my monthly loan instalment worked out?",
+    "right_chunks": [
+      "loans-03"
+    ],
+    "top": [
+      "loans-03",
+      "accounts_and_kyc-05",
+      "loans-05",
+      "loans-02",
+      "fees_and_charges-04"
+    ],
+    "rank": 1,
+    "best_score": -0.831
+  },
+  {
+    "id": "DP11",
+    "category": "direct",
+    "expect": "found",
+    "question": "What does the loan status running_in_debt mean?",
+    "right_chunks": [
+      "loans-04",
+      "loans-05"
+    ],
+    "top": [
+      "loans-04",
+      "loans-05",
+      "loans-06",
+      "accounts_and_kyc-06",
+      "loans-03"
+    ],
+    "rank": 1,
+    "best_score": 6.406
+  },
+  {
+    "id": "DP12",
+    "category": "reworded",
+    "expect": "found",
+    "question": "What happens if there isn't enough money in my account to pay this month's loan payment?",
+    "right_chunks": [
+      "loans-05"
+    ],
+    "top": [
+      "loans-05",
+      "loans-03",
+      "loans-06",
+      "fees_and_charges-04",
+      "loans-04"
+    ],
+    "rank": 1,
+    "best_score": 6.207
+  },
+  {
+    "id": "DP13",
+    "category": "direct",
+    "expect": "found",
+    "question": "What documents are needed for the KYC check when opening an account?",
+    "right_chunks": [
+      "accounts_and_kyc-02"
+    ],
+    "top": [
+      "accounts_and_kyc-02",
+      "accounts_and_kyc-01",
+      "accounts_and_kyc-03",
+      "accounts_and_kyc-06",
+      "accounts_and_kyc-04"
+    ],
+    "rank": 1,
+    "best_score": 6.58
+  },
+  {
+    "id": "DP14",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Can my 12-year-old daughter have her own bank account?",
+    "right_chunks": [
+      "accounts_and_kyc-01"
+    ],
+    "top": [
+      "accounts_and_kyc-01",
+      "loans-01",
+      "cards-02",
+      "accounts_and_kyc-03",
+      "fees_and_charges-04"
+    ],
+    "rank": 1,
+    "best_score": 0.296
+  },
+  {
+    "id": "DP15",
+    "category": "direct",
+    "expect": "found",
+    "question": "Can an authorised user hold a card?",
+    "right_chunks": [
+      "cards-02",
+      "accounts_and_kyc-03"
+    ],
+    "top": [
+      "cards-02",
+      "accounts_and_kyc-03",
+      "complaints-01",
+      "fraud_and_card_blocking-03",
+      "fraud_and_card_blocking-04"
+    ],
+    "rank": 1,
+    "best_score": 8.518
+  },
+  {
+    "id": "DP16",
+    "category": "reworded",
+    "expect": "found",
+    "question": "If I complain, how long until I get a proper answer from the bank?",
+    "right_chunks": [
+      "complaints-02"
+    ],
+    "top": [
+      "complaints-02",
+      "complaints-04",
+      "card_disputes_and_refunds-06",
+      "complaints-01",
+      "complaints-05"
+    ],
+    "rank": 1,
+    "best_score": 5.129
+  },
+  {
+    "id": "DP17",
+    "category": "direct",
+    "expect": "found",
+    "question": "When is penalty interest charged?",
+    "right_chunks": [
+      "fees_and_charges-04",
+      "loans-05"
+    ],
+    "top": [
+      "fees_and_charges-04",
+      "loans-05",
+      "accounts_and_kyc-05",
+      "fees_and_charges-05",
+      "complaints-05"
+    ],
+    "rank": 1,
+    "best_score": 8.655
+  },
+  {
+    "id": "DP18",
+    "category": "reworded",
+    "expect": "found",
+    "question": "My account went below zero. Will I be charged anything extra?",
+    "right_chunks": [
+      "fees_and_charges-04"
+    ],
+    "top": [
+      "fees_and_charges-04",
+      "accounts_and_kyc-06",
+      "fees_and_charges-02",
+      "loans-05",
+      "accounts_and_kyc-05"
+    ],
+    "rank": 1,
+    "best_score": 3.771
+  },
+  {
+    "id": "DP19",
+    "category": "direct",
+    "expect": "found",
+    "question": "What happens after a card is blocked?",
+    "right_chunks": [
+      "fraud_and_card_blocking-04"
+    ],
+    "top": [
+      "fraud_and_card_blocking-04",
+      "fraud_and_card_blocking-02",
+      "fraud_and_card_blocking-05",
+      "fraud_and_card_blocking-01",
+      "cards-05"
+    ],
+    "rank": 1,
+    "best_score": 9.845
+  },
+  {
+    "id": "DP20",
+    "category": "reworded",
+    "expect": "found",
+    "question": "I lost my card yesterday. How soon will I get a new one?",
+    "right_chunks": [
+      "cards-05"
+    ],
+    "top": [
+      "cards-05",
+      "cards-06",
+      "fraud_and_card_blocking-04",
+      "fraud_and_card_blocking-01",
+      "fees_and_charges-02"
+    ],
+    "rank": 1,
+    "best_score": 1.513
+  },
+  {
+    "id": "DP21",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What is the interest rate on a gold card?",
+    "right_chunks": [],
+    "top": [
+      "cards-03",
+      "fees_and_charges-02",
+      "cards-01",
+      "cards-02",
+      "accounts_and_kyc-05"
+    ],
+    "rank": null,
+    "best_score": -2.751
+  },
+  {
+    "id": "DP22",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What are the branch opening hours on Saturday?",
+    "right_chunks": [],
+    "top": [
+      "accounts_and_kyc-01",
+      "fraud_and_card_blocking-04",
+      "fees_and_charges-03",
+      "complaints-04",
+      "fees_and_charges-05"
+    ],
+    "rank": null,
+    "best_score": -9.98
+  },
+  {
+    "id": "DP23",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "How do I register for mobile banking?",
+    "right_chunks": [],
+    "top": [
+      "accounts_and_kyc-03",
+      "complaints-01",
+      "accounts_and_kyc-02",
+      "loans-01",
+      "card_disputes_and_refunds-03"
+    ],
+    "rank": null,
+    "best_score": -10.302
+  },
+  {
+    "id": "DP24",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "Can I open a fixed deposit with the bank?",
+    "right_chunks": [],
+    "top": [
+      "accounts_and_kyc-01",
+      "loans-01",
+      "fees_and_charges-03",
+      "accounts_and_kyc-06",
+      "complaints-04"
+    ],
+    "rank": null,
+    "best_score": -6.172
+  },
+  {
+    "id": "DP25",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What is the bank's SWIFT code for international transfers?",
+    "right_chunks": [],
+    "top": [
+      "fees_and_charges-03",
+      "card_disputes_and_refunds-01",
+      "fraud_and_card_blocking-04",
+      "accounts_and_kyc-04",
+      "cards-01"
+    ],
+    "rank": null,
+    "best_score": -10.638
+  },
+  {
+    "id": "DP26",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "Does the bank sell travel insurance?",
+    "right_chunks": [],
+    "top": [
+      "cards-04",
+      "fees_and_charges-03",
+      "complaints-05",
+      "complaints-01",
+      "card_disputes_and_refunds-06"
+    ],
+    "rank": null,
+    "best_score": -10.422
+  },
+  {
+    "id": "DP27",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "How do I order a cheque book?",
+    "right_chunks": [],
+    "top": [
+      "card_disputes_and_refunds-03",
+      "accounts_and_kyc-03",
+      "loans-03",
+      "cards-04",
+      "accounts_and_kyc-02"
+    ],
+    "rank": null,
+    "best_score": -10.548
+  },
+  {
+    "id": "DP28",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What is today's exchange rate for buying US dollars?",
+    "right_chunks": [],
+    "top": [
+      "loans-02",
+      "fees_and_charges-01",
+      "loans-03",
+      "accounts_and_kyc-02",
+      "cards-03"
+    ],
+    "rank": null,
+    "best_score": -10.903
+  }
+]

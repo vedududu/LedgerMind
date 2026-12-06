@@ -1,0 +1,773 @@
+[
+  {
+    "id": "DH01",
+    "category": "direct",
+    "expect": "found",
+    "question": "Is there a yearly fee for a gold card?",
+    "right_chunks": [
+      "fees_and_charges-02"
+    ],
+    "top": [
+      "fees_and_charges-02",
+      "cards-03",
+      "cards-02",
+      "cards-01",
+      "cards-06"
+    ],
+    "rank": 1,
+    "best_score": 6.641
+  },
+  {
+    "id": "DH02",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Do I have to pay anything to get my first debit card?",
+    "right_chunks": [
+      "fees_and_charges-02"
+    ],
+    "top": [
+      "fees_and_charges-02",
+      "cards-04",
+      "cards-01",
+      "card_disputes_and_refunds-01",
+      "cards-02"
+    ],
+    "rank": 1,
+    "best_score": 0.318
+  },
+  {
+    "id": "DH03",
+    "category": "direct",
+    "expect": "found",
+    "question": "Is there a fee for withdrawing cash at a branch?",
+    "right_chunks": [
+      "fees_and_charges-03"
+    ],
+    "top": [
+      "fees_and_charges-03",
+      "fees_and_charges-05",
+      "card_disputes_and_refunds-01",
+      "cards-05",
+      "fraud_and_card_blocking-04"
+    ],
+    "rank": 1,
+    "best_score": 7.369
+  },
+  {
+    "id": "DH04",
+    "category": "reworded",
+    "expect": "found",
+    "question": "I need to take out ₹1,50,000 in cash today. Is that possible?",
+    "right_chunks": [
+      "fees_and_charges-03"
+    ],
+    "top": [
+      "fees_and_charges-03",
+      "card_disputes_and_refunds-06",
+      "loans-03",
+      "loans-02",
+      "card_disputes_and_refunds-04"
+    ],
+    "rank": 1,
+    "best_score": -1.83
+  },
+  {
+    "id": "DH05",
+    "category": "direct",
+    "expect": "found",
+    "question": "When can a branch manager waive a fee?",
+    "right_chunks": [
+      "fees_and_charges-05"
+    ],
+    "top": [
+      "fees_and_charges-05",
+      "complaints-05",
+      "complaints-04",
+      "cards-05",
+      "fees_and_charges-03"
+    ],
+    "rank": 1,
+    "best_score": 8.813
+  },
+  {
+    "id": "DH06",
+    "category": "reworded",
+    "expect": "found",
+    "question": "The bank charged me a fee by mistake. How quickly will I get it back?",
+    "right_chunks": [
+      "fees_and_charges-05"
+    ],
+    "top": [
+      "fees_and_charges-05",
+      "complaints-05",
+      "fraud_and_card_blocking-04",
+      "loans-05",
+      "card_disputes_and_refunds-01"
+    ],
+    "rank": 1,
+    "best_score": 5.551
+  },
+  {
+    "id": "DH07",
+    "category": "direct",
+    "expect": "found",
+    "question": "What types of card does the bank issue?",
+    "right_chunks": [
+      "cards-01"
+    ],
+    "top": [
+      "cards-01",
+      "fees_and_charges-02",
+      "cards-02",
+      "cards-03",
+      "cards-04"
+    ],
+    "rank": 1,
+    "best_score": 9.002
+  },
+  {
+    "id": "DH08",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Does LedgerMind Demo Bank offer credit cards?",
+    "right_chunks": [
+      "cards-01"
+    ],
+    "top": [
+      "cards-01",
+      "fees_and_charges-03",
+      "accounts_and_kyc-03",
+      "card_disputes_and_refunds-06",
+      "cards-04"
+    ],
+    "rank": 1,
+    "best_score": 7.213
+  },
+  {
+    "id": "DH09",
+    "category": "direct",
+    "expect": "found",
+    "question": "How long is a card valid before it is renewed?",
+    "right_chunks": [
+      "cards-06"
+    ],
+    "top": [
+      "cards-06",
+      "card_disputes_and_refunds-02",
+      "fraud_and_card_blocking-04",
+      "cards-05",
+      "cards-02"
+    ],
+    "rank": 1,
+    "best_score": 9.586
+  },
+  {
+    "id": "DH10",
+    "category": "reworded",
+    "expect": "found",
+    "question": "My card expires next month. Do I need to ask for a replacement?",
+    "right_chunks": [
+      "cards-06"
+    ],
+    "top": [
+      "cards-06",
+      "cards-05",
+      "fees_and_charges-02",
+      "cards-02",
+      "card_disputes_and_refunds-02"
+    ],
+    "rank": 1,
+    "best_score": -0.236
+  },
+  {
+    "id": "DH11",
+    "category": "direct",
+    "expect": "found",
+    "question": "Which kinds of merchants can I pay with my card?",
+    "right_chunks": [
+      "cards-04"
+    ],
+    "top": [
+      "cards-04",
+      "cards-01",
+      "fees_and_charges-02",
+      "cards-03",
+      "fraud_and_card_blocking-01"
+    ],
+    "rank": 1,
+    "best_score": 5.331
+  },
+  {
+    "id": "DH12",
+    "category": "direct",
+    "expect": "found",
+    "question": "What counts as a dispute?",
+    "right_chunks": [
+      "card_disputes_and_refunds-01"
+    ],
+    "top": [
+      "card_disputes_and_refunds-01",
+      "card_disputes_and_refunds-03",
+      "card_disputes_and_refunds-02",
+      "fraud_and_card_blocking-05",
+      "card_disputes_and_refunds-06"
+    ],
+    "rank": 1,
+    "best_score": 7.363
+  },
+  {
+    "id": "DH13",
+    "category": "reworded",
+    "expect": "found",
+    "question": "I was charged twice for the same purchase. What can I do?",
+    "right_chunks": [
+      "card_disputes_and_refunds-01",
+      "card_disputes_and_refunds-03"
+    ],
+    "top": [
+      "card_disputes_and_refunds-01",
+      "card_disputes_and_refunds-03",
+      "loans-01",
+      "fees_and_charges-05",
+      "card_disputes_and_refunds-04"
+    ],
+    "rank": 1,
+    "best_score": 3.126
+  },
+  {
+    "id": "DH14",
+    "category": "direct",
+    "expect": "found",
+    "question": "How long does the bank take to decide a dispute?",
+    "right_chunks": [
+      "card_disputes_and_refunds-03"
+    ],
+    "top": [
+      "card_disputes_and_refunds-06",
+      "card_disputes_and_refunds-03",
+      "card_disputes_and_refunds-02",
+      "complaints-02",
+      "complaints-04"
+    ],
+    "rank": 2,
+    "best_score": 6.776
+  },
+  {
+    "id": "DH15",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Can a refund be bigger than the payment I made?",
+    "right_chunks": [
+      "card_disputes_and_refunds-04"
+    ],
+    "top": [
+      "card_disputes_and_refunds-04",
+      "fraud_and_card_blocking-05",
+      "card_disputes_and_refunds-01",
+      "card_disputes_and_refunds-02",
+      "complaints-05"
+    ],
+    "rank": 1,
+    "best_score": 0.15
+  },
+  {
+    "id": "DH16",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Will I get any money back while the bank is still investigating my disputed payment?",
+    "right_chunks": [
+      "card_disputes_and_refunds-06"
+    ],
+    "top": [
+      "card_disputes_and_refunds-04",
+      "card_disputes_and_refunds-06",
+      "card_disputes_and_refunds-01",
+      "fraud_and_card_blocking-05",
+      "card_disputes_and_refunds-03"
+    ],
+    "rank": 2,
+    "best_score": 2.31
+  },
+  {
+    "id": "DH17",
+    "category": "direct",
+    "expect": "found",
+    "question": "What are the warning signs of card fraud?",
+    "right_chunks": [
+      "fraud_and_card_blocking-01"
+    ],
+    "top": [
+      "fraud_and_card_blocking-01",
+      "fraud_and_card_blocking-02",
+      "fraud_and_card_blocking-03",
+      "fraud_and_card_blocking-04",
+      "fraud_and_card_blocking-05"
+    ],
+    "rank": 1,
+    "best_score": 8.574
+  },
+  {
+    "id": "DH18",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Someone made several big payments at strange shops with my card in one day. Is that suspicious?",
+    "right_chunks": [
+      "fraud_and_card_blocking-01"
+    ],
+    "top": [
+      "fraud_and_card_blocking-01",
+      "cards-04",
+      "fraud_and_card_blocking-04",
+      "fraud_and_card_blocking-05",
+      "cards-03"
+    ],
+    "rank": 1,
+    "best_score": 2.562
+  },
+  {
+    "id": "DH19",
+    "category": "direct",
+    "expect": "found",
+    "question": "When may a card be blocked?",
+    "right_chunks": [
+      "fraud_and_card_blocking-02"
+    ],
+    "top": [
+      "fraud_and_card_blocking-02",
+      "fraud_and_card_blocking-04",
+      "fraud_and_card_blocking-03",
+      "fraud_and_card_blocking-05",
+      "cards-05"
+    ],
+    "rank": 1,
+    "best_score": 9.693
+  },
+  {
+    "id": "DH20",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Can the bank block my card because my loan payment is late?",
+    "right_chunks": [
+      "fraud_and_card_blocking-02",
+      "loans-06"
+    ],
+    "top": [
+      "fraud_and_card_blocking-02",
+      "loans-06",
+      "fraud_and_card_blocking-04",
+      "fraud_and_card_blocking-05",
+      "fraud_and_card_blocking-01"
+    ],
+    "rank": 1,
+    "best_score": 7.592
+  },
+  {
+    "id": "DH21",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Do I have to pay for purchases made after I told the bank my card was stolen?",
+    "right_chunks": [
+      "fraud_and_card_blocking-05"
+    ],
+    "top": [
+      "fraud_and_card_blocking-05",
+      "fraud_and_card_blocking-01",
+      "fees_and_charges-02",
+      "card_disputes_and_refunds-01",
+      "fraud_and_card_blocking-02"
+    ],
+    "rank": 1,
+    "best_score": 2.922
+  },
+  {
+    "id": "DH22",
+    "category": "reworded",
+    "expect": "found",
+    "question": "If a card was blocked by mistake, can the block be removed?",
+    "right_chunks": [
+      "fraud_and_card_blocking-04"
+    ],
+    "top": [
+      "fraud_and_card_blocking-04",
+      "fraud_and_card_blocking-02",
+      "fraud_and_card_blocking-03",
+      "fraud_and_card_blocking-05",
+      "cards-05"
+    ],
+    "rank": 1,
+    "best_score": 8.842
+  },
+  {
+    "id": "DH23",
+    "category": "direct",
+    "expect": "found",
+    "question": "Who can apply for a loan?",
+    "right_chunks": [
+      "loans-01"
+    ],
+    "top": [
+      "loans-01",
+      "loans-06",
+      "loans-02",
+      "loans-07",
+      "loans-03"
+    ],
+    "rank": 1,
+    "best_score": 6.847
+  },
+  {
+    "id": "DH24",
+    "category": "reworded",
+    "expect": "found",
+    "question": "What is the smallest amount I can borrow?",
+    "right_chunks": [
+      "loans-02"
+    ],
+    "top": [
+      "loans-02",
+      "loans-03",
+      "cards-03",
+      "loans-01",
+      "fees_and_charges-03"
+    ],
+    "rank": 1,
+    "best_score": -2.039
+  },
+  {
+    "id": "DH25",
+    "category": "reworded",
+    "expect": "found",
+    "question": "I want to clear my loan before the end. Is there a penalty for that?",
+    "right_chunks": [
+      "loans-07"
+    ],
+    "top": [
+      "fees_and_charges-04",
+      "loans-06",
+      "loans-05",
+      "loans-01",
+      "loans-07"
+    ],
+    "rank": 5,
+    "best_score": -1.706
+  },
+  {
+    "id": "DH26",
+    "category": "direct",
+    "expect": "found",
+    "question": "What happens when a loan ends unpaid?",
+    "right_chunks": [
+      "loans-06"
+    ],
+    "top": [
+      "loans-06",
+      "loans-04",
+      "loans-05",
+      "loans-07",
+      "fees_and_charges-04"
+    ],
+    "rank": 1,
+    "best_score": 7.441
+  },
+  {
+    "id": "DH27",
+    "category": "direct",
+    "expect": "found",
+    "question": "How often can I receive account statements?",
+    "right_chunks": [
+      "accounts_and_kyc-04",
+      "fees_and_charges-01"
+    ],
+    "top": [
+      "accounts_and_kyc-04",
+      "accounts_and_kyc-02",
+      "fees_and_charges-01",
+      "accounts_and_kyc-03",
+      "complaints-02"
+    ],
+    "rank": 1,
+    "best_score": 6.095
+  },
+  {
+    "id": "DH28",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Does the bank pay me anything for keeping money in my account?",
+    "right_chunks": [
+      "accounts_and_kyc-05"
+    ],
+    "top": [
+      "accounts_and_kyc-03",
+      "loans-05",
+      "accounts_and_kyc-06",
+      "complaints-01",
+      "loans-01"
+    ],
+    "rank": null,
+    "best_score": -4.137
+  },
+  {
+    "id": "DH29",
+    "category": "reworded",
+    "expect": "found",
+    "question": "I haven't used my account for over two years. Can I still use it?",
+    "right_chunks": [
+      "accounts_and_kyc-06"
+    ],
+    "top": [
+      "accounts_and_kyc-06",
+      "fraud_and_card_blocking-04",
+      "cards-06",
+      "loans-01",
+      "accounts_and_kyc-02"
+    ],
+    "rank": 1,
+    "best_score": -1.984
+  },
+  {
+    "id": "DH30",
+    "category": "direct",
+    "expect": "found",
+    "question": "Can a client take a complaint to the banking ombudsman?",
+    "right_chunks": [
+      "complaints-04"
+    ],
+    "top": [
+      "complaints-04",
+      "complaints-01",
+      "complaints-05",
+      "complaints-02",
+      "complaints-03"
+    ],
+    "rank": 1,
+    "best_score": 9.741
+  },
+  {
+    "id": "DH31",
+    "category": "reworded",
+    "expect": "found",
+    "question": "How much extra money can I get if the bank's mistake caused me a lot of trouble?",
+    "right_chunks": [
+      "complaints-05"
+    ],
+    "top": [
+      "complaints-05",
+      "fees_and_charges-05",
+      "card_disputes_and_refunds-06",
+      "fraud_and_card_blocking-04",
+      "loans-05"
+    ],
+    "rank": 1,
+    "best_score": 5.002
+  },
+  {
+    "id": "DH32",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Who looks into my complaint about a card block?",
+    "right_chunks": [
+      "complaints-03"
+    ],
+    "top": [
+      "complaints-03",
+      "complaints-01",
+      "fraud_and_card_blocking-01",
+      "fraud_and_card_blocking-02",
+      "fraud_and_card_blocking-03"
+    ],
+    "rank": 1,
+    "best_score": 4.655
+  },
+  {
+    "id": "DH33",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "How do I reset my net banking password?",
+    "right_chunks": [],
+    "top": [
+      "loans-05",
+      "complaints-02",
+      "accounts_and_kyc-06",
+      "complaints-04",
+      "accounts_and_kyc-03"
+    ],
+    "rank": null,
+    "best_score": -10.549
+  },
+  {
+    "id": "DH34",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What is the bank's customer care phone number?",
+    "right_chunks": [],
+    "top": [
+      "complaints-01",
+      "accounts_and_kyc-02",
+      "accounts_and_kyc-03",
+      "complaints-04",
+      "complaints-02"
+    ],
+    "rank": null,
+    "best_score": -9.439
+  },
+  {
+    "id": "DH35",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What is the minimum age to open a demat account?",
+    "right_chunks": [],
+    "top": [
+      "accounts_and_kyc-01",
+      "loans-01",
+      "cards-02",
+      "accounts_and_kyc-02",
+      "accounts_and_kyc-06"
+    ],
+    "rank": null,
+    "best_score": 1.873
+  },
+  {
+    "id": "DH36",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "Can I deposit foreign currency notes into my account?",
+    "right_chunks": [],
+    "top": [
+      "loans-01",
+      "accounts_and_kyc-06",
+      "fees_and_charges-03",
+      "accounts_and_kyc-05",
+      "accounts_and_kyc-01"
+    ],
+    "rank": null,
+    "best_score": -10.25
+  },
+  {
+    "id": "DH37",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What are the charges for a demand draft?",
+    "right_chunks": [],
+    "top": [
+      "fees_and_charges-03",
+      "fees_and_charges-02",
+      "fees_and_charges-01",
+      "fees_and_charges-04",
+      "fees_and_charges-05"
+    ],
+    "rank": null,
+    "best_score": -9.716
+  },
+  {
+    "id": "DH38",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "How do I apply for a locker at the branch?",
+    "right_chunks": [],
+    "top": [
+      "complaints-01",
+      "cards-05",
+      "fees_and_charges-03",
+      "complaints-04",
+      "accounts_and_kyc-01"
+    ],
+    "rank": null,
+    "best_score": -9.416
+  },
+  {
+    "id": "DH39",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "Does the bank support UPI payments?",
+    "right_chunks": [],
+    "top": [
+      "loans-05",
+      "loans-03",
+      "fees_and_charges-03",
+      "complaints-01",
+      "cards-01"
+    ],
+    "rank": null,
+    "best_score": -8.84
+  },
+  {
+    "id": "DH40",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What is the penalty if my cheque bounces?",
+    "right_chunks": [],
+    "top": [
+      "fees_and_charges-04",
+      "loans-05",
+      "complaints-05",
+      "accounts_and_kyc-05",
+      "card_disputes_and_refunds-01"
+    ],
+    "rank": null,
+    "best_score": -7.358
+  },
+  {
+    "id": "DH41",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "How do I add a nominee to my account?",
+    "right_chunks": [],
+    "top": [
+      "accounts_and_kyc-03",
+      "loans-01",
+      "accounts_and_kyc-01",
+      "accounts_and_kyc-02",
+      "cards-02"
+    ],
+    "rank": null,
+    "best_score": -6.333
+  },
+  {
+    "id": "DH42",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What is the interest rate on a recurring deposit?",
+    "right_chunks": [],
+    "top": [
+      "accounts_and_kyc-05",
+      "fees_and_charges-04",
+      "loans-02",
+      "complaints-05",
+      "fees_and_charges-03"
+    ],
+    "rank": null,
+    "best_score": -8.126
+  },
+  {
+    "id": "DH43",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "How much GST is added to bank charges?",
+    "right_chunks": [],
+    "top": [
+      "fees_and_charges-01",
+      "fees_and_charges-03",
+      "complaints-05",
+      "fees_and_charges-02",
+      "loans-02"
+    ],
+    "rank": null,
+    "best_score": -4.018
+  },
+  {
+    "id": "DH44",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "Is the bank open on public holidays?",
+    "right_chunks": [],
+    "top": [
+      "accounts_and_kyc-01",
+      "loans-01",
+      "accounts_and_kyc-02",
+      "fraud_and_card_blocking-04",
+      "cards-06"
+    ],
+    "rank": null,
+    "best_score": -9.104
+  }
+]

@@ -18,3 +18,6 @@ data/*.db
 
 # Study-guide PDFs
 *.pdf
+
+# Policy search index: rebuilt from data/policies with  python -m src.docs_agent.index
+data/chroma/

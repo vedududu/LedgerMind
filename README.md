@@ -4,10 +4,11 @@ An AI back-office assistant for a **pretend bank**, "LedgerMind Demo Bank". Bank
 the agent writes SQL, runs it **read-only** behind guardrails, checks its own work, and says how confident it is.
 It refuses what it cannot or must not answer, and asks back when a question is too vague to answer safely.
 
-> **Status:** Part A (the Text-to-SQL agent) is complete. Part B (a multi-agent layer with LangGraph, policy
-> search, a supervisor and human approval) is next.
+> **Status:** Part A (the Text-to-SQL agent) is complete. Part B (a multi-agent layer with LangGraph, a supervisor
+> and human approval) has started: the **policy search** that the documents agent will use is built and measured
+> (see [Policy search](#policy-search-part-b-phase-0)).
 
-## Results (held-out exam)
+## Results: SQL agent (held-out exam)
 
 60 questions the agent had never seen, committed to git **before** the agent was ever run on them, and never used
 for tuning. Each answer is compared with an answer key (a hand-written SQL query run on the same database).
@@ -29,7 +30,49 @@ error rate on questions like these is probably below about 5%. See [Limitations]
 
 The full story, including a bug the practice run found, is in [evals/TUNING_LOG.md](evals/TUNING_LOG.md).
 
-## How it works
+## Policy search (Part B, phase 0)
+
+The bank's rules live in 7 short policy documents written for this project
+([data/policies](data/policies): fees, cards, card disputes and refunds, fraud and card blocking, loans, accounts
+and KYC, complaints). Every rule was checked against the database so the two sources never contradict each other
+(for example, the statement fees in the policy are exactly the fees in the transactions). The documents agent
+(next phases) will answer from these policies; this phase builds and measures its search.
+
+```mermaid
+flowchart LR
+    Q[Question] --> V[Search by meaning<br/>bge-small embeddings, ChromaDB]
+    Q --> K[Search by keywords<br/>BM25]
+    V -->|top 20| F[Merge with RRF]
+    K -->|top 20| F
+    F --> R[Reranker reads question + chunk together<br/>keeps the best 5]
+    R --> G{Best score at or above the gate?}
+    G -->|yes| A[Chunks go to the AI, with their section as the citation]
+    G -->|no| N[Say the policies do not cover this]
+```
+
+- **Chunks:** one per `##` section (40 in total), each with its title and heading glued to the front, so both
+  search methods see the topic words.
+- **Hybrid search:** meaning search finds reworded questions ("Can a 15-year-old get a card?" finds *Who can get a
+  card*); keyword search finds exact terms. RRF merges the two ranked lists by rank, not by score.
+- **Gate:** if even the best chunk scores below the gate, the AI is not called at all. The gate (−5.49) was
+  chosen on the practice set only, with a rule fixed in advance: most right decisions, a tie goes to the lower
+  gate.
+
+**Retrieval exam** (no AI calls; the held-out set was committed before it was ever searched, and searched once):
+
+| | Practice (28) | Held-out (44) |
+|---|---|---|
+| Right chunk first (hit@1) | 17/20 (85%) | **28/32 (88%)** |
+| Right chunk in the top 3 (hit@3) | 18/20 (90%) | **30/32 (94%)** |
+| Right chunk in the top 5 (hit@5) | 19/20 (95%) | **31/32 (97%)** |
+| Answerable questions let through the gate | 20/20 | **32/32** |
+| Uncovered questions stopped by the gate | 7/8 | **10/12** |
+| Right gate decisions | 27/28 | **42/44 (95%)** |
+
+Questions using the policy's own words almost always find the right section first (held-out: 13/14); reworded
+questions are harder (15/18). The misses are in [evals/results](evals/results) and in the limitations below.
+
+## How it works (the SQL agent)
 
 ```mermaid
 flowchart LR
@@ -90,9 +133,17 @@ Then:
 
 ```powershell
 python -m src.sql_agent.agent "Which 3 districts have the most clients?"   # ask one question
-python -m pytest -q tests                                                  # 124 tests, no AI or internet needed
+python -m pytest -q tests                                                  # 159 tests, no AI or internet needed
 python -m src.evaluation.run_exam evals/practice.json run1                 # sit an exam (uses the AI)
 python -m src.evaluation.report evals/results/practice_run1.json           # its report card
+```
+
+Policy search (no API key needed; the two small models download once, about 200 MB):
+
+```powershell
+python -m src.docs_agent.index                                   # build the search index (about 30 s)
+python -m scripts.try_docs_search                                # ask the policy search your own questions
+python -m src.evaluation.docs_exam evals/docs_practice.json      # the retrieval exam
 ```
 
 The AI model is `openai/gpt-oss-120b` on Groq, called through the `openai` Python library
@@ -112,6 +163,11 @@ The AI model is `openai/gpt-oss-120b` on Groq, called through the `openai` Pytho
   confidence label, "wrong but HIGH" answers, how many wrong answers the reviewer caught and how many of its alarms
   were real, cost and time.
 - **Tuning:** one round, on the practice set only. All results files are in [evals/results](evals/results).
+- **Policy search** ([src/evaluation/docs_exam.py](src/evaluation/docs_exam.py)): 28 practice and 44 held-out
+  questions. Each answerable question lists the section(s) that answer it; the others are banking questions the
+  policies do not cover, many with trap words ("What is the penalty if my cheque bounces?"). The exam records the
+  rank of the right section and the best reranker score, so any gate can be tried on the saved scores without
+  searching again.
 
 ## Limitations
 
@@ -130,6 +186,15 @@ The AI model is `openai/gpt-oss-120b` on Groq, called through the `openai` Pytho
   the database is opened read-only. A production system would also use a read-only database user.
 - **Free-tier limits.** Groq's free tier allows about 8,000 tokens per minute, so a 60-question exam takes 10–20
   minutes, mostly waiting.
+- **Policy search: the gate cannot stop near-topic questions.** Clearly unrelated questions score around −10
+  and are stopped, but questions close to a covered topic pass it: "What is the minimum age to open a demat
+  account?" scored +1.87 because the policies talk about the age to open an account. The AI in the next phase must
+  still say "the policies do not cover this"; that will be measured in the whole-system evaluation.
+- **Policy search: vocabulary gaps and arithmetic.** "Does the bank pay me anything for keeping money in my
+  account?" missed the section on interest (the question never says "interest"). "A wrong charge from three months
+  ago: is it too late?" needs the sum 3 months > 60 days, which search cannot do.
+- **Policy search: small, self-written exam.** 72 questions written by the same person who wrote the policies; on
+  about 30 answerable questions one question is about 3 percentage points.
 - **Answer-key strictness.** Numbers are compared to 2 decimals; an answer shown as a percentage (42) instead of a
   fraction (0.42) would be marked wrong.
 
@@ -145,15 +210,19 @@ The AI model is `openai/gpt-oss-120b` on Groq, called through the `openai` Pytho
 - **Made-up data:** the `merchants` and `card_payments` tables are synthetic (20 fictional shops, assigned at
   random with a fixed seed) so that questions about shops are possible. They are labelled as made-up in the schema
   the AI sees.
+- **Policy documents** ([data/policies](data/policies)) are fictional rules written for this project and checked
+  against the data (fees, card payment limits, card holder ages, loan amounts and durations).
 - LedgerMind Demo Bank is fictional and is not connected to any real bank.
 
 ## Project layout
 
 ```
+data/policies/      the bank's 7 policy documents (markdown)
 scripts/            download, database build, synthetic merchants, small try-out scripts
 src/llm.py          one place that talks to the AI provider
 src/sql_agent/      schema reader, SQL writer, guardrails, runner, checks, reviewer, agent
-src/evaluation/     question loader, grader, exam runner, report card
-evals/              practice + held-out questions, results, tuning log
-tests/              124 pytest tests (fake AI, tiny test databases)
+src/docs_agent/     chunker, embedder, search index (ChromaDB + BM25), hybrid search + reranker + gate
+src/evaluation/     question loaders, grader, exam runners, report cards
+evals/              practice + held-out questions (SQL and policy search), results, tuning log
+tests/              159 pytest tests (fake AI and fake models, tiny test databases)
 ```
