@@ -6,9 +6,11 @@ It refuses what it cannot or must not answer, and asks back when a question is t
 
 > **Status:** Part A (the Text-to-SQL agent) is complete. Part B (a multi-agent layer with LangGraph, a supervisor
 > and human approval) has started: the **policy search** that the documents agent will use is built and measured
-> (see [Policy search](#policy-search-part-b-phase-0)), and the LangGraph building blocks, including the
+> (see [Policy search](#policy-search-part-b-phase-0)), the LangGraph building blocks, including the
 > **pause for human approval**, are built and tested on small toy graphs (see
-> [LangGraph building blocks](#langgraph-building-blocks-part-b-phase-1)).
+> [LangGraph building blocks](#langgraph-building-blocks-part-b-phase-1)), and the SQL agent and the documents
+> agent now work as two **workers** that fill in the same reply slip, connected in one LangGraph graph (see
+> [Two workers](#two-workers-and-the-reply-slip-part-b-phase-2)). The supervisor that chooses between them is next.
 
 ## Results: SQL agent (held-out exam)
 
@@ -105,6 +107,64 @@ cases can wait at the same time, each under its own `thread_id`, and each answer
 action itself is a separate step after the pause, because LangGraph re-runs the paused step from its start when it
 resumes.
 
+## Two workers and the reply slip (Part B, phase 2)
+
+The SQL agent and the documents agent now answer in **one shared format**, so a supervisor (next phase) can read
+either without knowing how it works inside. Each worker fills in a **reply slip**
+([src/team/reply.py](src/team/reply.py)):
+
+| Field | Meaning |
+|---|---|
+| `agent` | who wrote it: `sql` or `docs` |
+| `status` | `answered`, `cannot_answer` (an honest "no"), `needs_clarification` or `error` |
+| `answer` | one plain sentence |
+| `confidence` | `high` / `medium` / `low`, only on answered slips |
+| `sources` | the SQL that ran, or the policy sections cited; an answered slip must have at least one |
+| `details` | everything else (the result table, the search scores, the AI's problems) |
+
+`make_reply` refuses a slip that breaks the rules (for example "answered" with no source), and a worker never
+crashes the team: any failure becomes an `error` slip.
+
+- **SQL worker** ([src/team/sql_worker.py](src/team/sql_worker.py)): calls the Part A agent and turns its result
+  into a slip. The table becomes a sentence by a fixed template (no extra AI call): "The answer is 682 (loans)."
+  Refused or blocked questions become `cannot_answer`.
+- **Answer writer** ([src/docs_agent/answer_writer.py](src/docs_agent/answer_writer.py)): one AI call that
+  answers **only** from the 5 sections the search found, cites them by id, and says "not covered" when they do
+  not answer the question. The code then checks the citations: invented section ids are removed, and an answer
+  that cites no real section is not accepted.
+- **Documents worker** ([src/team/docs_worker.py](src/team/docs_worker.py)): search, then the gate (below it: no
+  AI call), then the answer writer. Confidence uses two signals: how well the cited section matched (reranker
+  score) and whether the AI's reply needed fixing.
+- **The team graph** ([src/team/team_graph.py](src/team/team_graph.py)): both workers as steps of one LangGraph
+  graph on a fixed route. Each adds its slip to a list that only grows (`operator.add`).
+
+```mermaid
+flowchart LR
+    S([start]) --> Q[sql_desk<br/>SQL worker fills a slip]
+    Q --> D[docs_desk<br/>documents worker fills a slip]
+    D --> E([end: both slips])
+```
+
+The fixed route sends **every** question to **both** workers, so one of the two usually spends AI calls for
+nothing ("How many loans?" also asks the policies; "How long do I have to dispute a card payment?" also asks the
+database). Choosing the right worker is the supervisor's job in the next phase.
+
+**Documents worker exam** (practice set only; the grading rules were fixed before the run, and the held-out set
+is saved for the whole-system evaluation):
+
+| Practice (28 questions) | Result |
+|---|---|
+| Answerable, answered from a right section (direct wording) | 10/10 |
+| Answerable, answered from a right section (reworded) | 9/10 |
+| Not covered, and it said so (no made-up answer) | **8/8** |
+| **Total** | **27/28 (96%)** |
+| Answers labelled HIGH confidence that were right | 17/17 |
+| AI calls | 21 for 28 questions (7 stopped by the gate for free) |
+| Tokens (in + out) | 16,579 + 3,721 |
+
+"What is the interest rate on a gold card?" passed the search gate (it sounds like a card question), and the
+answer writer correctly said the policies do not cover it. The one mistake is described in the limitations.
+
 ## How it works (the SQL agent)
 
 ```mermaid
@@ -166,7 +226,7 @@ Then:
 
 ```powershell
 python -m src.sql_agent.agent "Which 3 districts have the most clients?"   # ask one question
-python -m pytest -q tests                                                  # 177 tests, no AI or internet needed
+python -m pytest -q tests                                                  # 248 tests, no AI or internet needed
 python -m src.evaluation.run_exam evals/practice.json run1                 # sit an exam (uses the AI)
 python -m src.evaluation.report evals/results/practice_run1.json           # its report card
 ```
@@ -177,6 +237,14 @@ Policy search (no API key needed; the two small models download once, about 200 
 python -m src.docs_agent.index                                   # build the search index (about 30 s)
 python -m scripts.try_docs_search                                # ask the policy search your own questions
 python -m src.evaluation.docs_exam evals/docs_practice.json      # the retrieval exam
+```
+
+The two workers (uses the AI; build the search index first):
+
+```powershell
+python -m src.team.docs_worker "How long do I have to dispute a card payment?"   # one policy answer as a reply slip
+python -m src.team.team_graph "How many loans does the bank have?"             # both workers, one slip each
+python -m src.evaluation.docs_worker_exam evals/docs_practice.json             # the documents worker exam
 ```
 
 LangGraph toy graphs (no API key, no models):
@@ -207,6 +275,11 @@ The AI model is `openai/gpt-oss-120b` on Groq, called through the `openai` Pytho
   policies do not cover, many with trap words ("What is the penalty if my cheque bounces?"). The exam records the
   rank of the right section and the best reranker score, so any gate can be tried on the saved scores without
   searching again.
+- **Documents worker** ([src/evaluation/docs_worker_exam.py](src/evaluation/docs_worker_exam.py)): the same
+  questions, asked to the full worker (search + AI). An answerable question is right only if the slip is
+  "answered" **and** cites at least one right section; an uncovered question is right only if the slip says
+  "cannot answer"; an error slip is always wrong. The wording of each answer is printed for a person to read, not
+  graded by code. The held-out file is refused unless `--final` is given.
 
 ## Limitations
 
@@ -227,11 +300,18 @@ The AI model is `openai/gpt-oss-120b` on Groq, called through the `openai` Pytho
   minutes, mostly waiting.
 - **Policy search: the gate cannot stop near-topic questions.** Clearly unrelated questions score around −10
   and are stopped, but questions close to a covered topic pass it: "What is the minimum age to open a demat
-  account?" scored +1.87 because the policies talk about the age to open an account. The AI in the next phase must
-  still say "the policies do not cover this"; that will be measured in the whole-system evaluation.
+  account?" scored +1.87 because the policies talk about the age to open an account. The answer writer is the
+  second layer: on the practice set it said "not covered" for the near-topic question that passed the gate (gold
+  card interest). On the held-out set this is measured in the whole-system evaluation.
 - **Policy search: vocabulary gaps and arithmetic.** "Does the bank pay me anything for keeping money in my
   account?" missed the section on interest (the question never says "interest"). "A wrong charge from three months
   ago: is it too late?" needs the sum 3 months > 60 days, which search cannot do.
+- **The answer writer can only be as good as the search.** For that "wrong charge from three months ago"
+  question the search never found the 60-day dispute rule, so the AI stretched a nearby section ("a fee charged by
+  mistake is refunded within 7 working days") and said "not too late", which is wrong. It was labelled MEDIUM, not
+  HIGH. It was not tuned away: changing the system for one practice question risks fitting that question only.
+- **Fixed route.** Until the supervisor is built, every question goes to both workers, wasting AI calls on the
+  one that cannot help.
 - **Policy search: small, self-written exam.** 72 questions written by the same person who wrote the policies; on
   about 30 answerable questions one question is about 3 percentage points.
 - **Answer-key strictness.** Numbers are compared to 2 decimals; an answer shown as a percentage (42) instead of a
@@ -260,9 +340,10 @@ data/policies/      the bank's 7 policy documents (markdown)
 scripts/            download, database build, synthetic merchants, small try-out scripts
 src/llm.py          one place that talks to the AI provider
 src/sql_agent/      schema reader, SQL writer, guardrails, runner, checks, reviewer, agent
-src/docs_agent/     chunker, embedder, search index (ChromaDB + BM25), hybrid search + reranker + gate
-src/evaluation/     question loaders, grader, exam runners, report cards
+src/docs_agent/     chunker, embedder, search index (ChromaDB + BM25), hybrid search + reranker + gate, answer writer
+src/team/           the reply slip, the SQL worker, the documents worker, the team graph
+src/evaluation/     question loaders, grader, exam runners, report cards (SQL agent, policy search, documents worker)
 src/learn/          LangGraph toy graphs (learning the building blocks; not used by the app)
 evals/              practice + held-out questions (SQL and policy search), results, tuning log
-tests/              177 pytest tests (fake AI and fake models, tiny test databases)
+tests/              248 pytest tests (fake AI and fake models, tiny test databases)
 ```

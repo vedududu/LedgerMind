@@ -1,0 +1,624 @@
+[
+  {
+    "id": "DP01",
+    "category": "direct",
+    "expect": "found",
+    "question": "How much is the statement fee for weekly statements?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "The fee for a weekly statement is ₹30.00 per statement.",
+    "confidence": "high",
+    "sources": [
+      "Fees and Charges Policy > Statement fees"
+    ],
+    "cited_ids": [
+      "fees_and_charges-01"
+    ],
+    "best_score": 6.816,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 740,
+    "tokens_out": 102,
+    "seconds": 12.1
+  },
+  {
+    "id": "DP02",
+    "category": "reworded",
+    "expect": "found",
+    "question": "If I want a statement after every single transaction, what will the bank charge me each time?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "The bank charges ₹100.00 for each after‑transaction statement.",
+    "confidence": "high",
+    "sources": [
+      "Accounts and KYC Policy > Statement frequency",
+      "Fees and Charges Policy > Statement fees"
+    ],
+    "cited_ids": [
+      "accounts_and_kyc-04",
+      "fees_and_charges-01"
+    ],
+    "best_score": 3.446,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 805,
+    "tokens_out": 169,
+    "seconds": 1.9
+  },
+  {
+    "id": "DP03",
+    "category": "direct",
+    "expect": "found",
+    "question": "What is the largest single card payment allowed on a gold card?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "The largest single card payment allowed on a gold card is ₹8,000.",
+    "confidence": "high",
+    "sources": [
+      "Cards Policy > Payment limits"
+    ],
+    "cited_ids": [
+      "cards-03"
+    ],
+    "best_score": 8.52,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 744,
+    "tokens_out": 99,
+    "seconds": 0.8
+  },
+  {
+    "id": "DP04",
+    "category": "reworded",
+    "expect": "found",
+    "question": "My classic card was declined at a shop for a ₹6,000 purchase. Why?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "A classic card can only be used for a single payment up to ₹4,000, so a ₹6,000 purchase exceeds the limit and is declined at the shop.",
+    "confidence": "high",
+    "sources": [
+      "Cards Policy > Payment limits"
+    ],
+    "cited_ids": [
+      "cards-03"
+    ],
+    "best_score": 3.199,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 760,
+    "tokens_out": 113,
+    "seconds": 0.8
+  },
+  {
+    "id": "DP05",
+    "category": "direct",
+    "expect": "found",
+    "question": "Within how many days must a card payment dispute be raised?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "A dispute must be raised within 60 days of the date of the card payment.",
+    "confidence": "high",
+    "sources": [
+      "Card Disputes and Refunds Policy > The 60-day dispute window"
+    ],
+    "cited_ids": [
+      "card_disputes_and_refunds-02"
+    ],
+    "best_score": 10.241,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 827,
+    "tokens_out": 199,
+    "seconds": 1.2
+  },
+  {
+    "id": "DP06",
+    "category": "reworded",
+    "expect": "found",
+    "question": "A customer spotted a wrong charge from three months ago. Is it too late to get that money back?",
+    "status": "answered",
+    "right": false,
+    "reason": "answered from the wrong section(s): ['complaints-05', 'fees_and_charges-05']",
+    "answer": "No, it is not too late – if the charge was a bank error the fee will be refunded, and the refund will be processed within 7 working days of the client reporting it.",
+    "confidence": "medium",
+    "sources": [
+      "Complaints Policy > Compensation",
+      "Fees and Charges Policy > Fee waivers and refunds of fees"
+    ],
+    "cited_ids": [
+      "complaints-05",
+      "fees_and_charges-05"
+    ],
+    "best_score": -4.806,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 773,
+    "tokens_out": 364,
+    "seconds": 1.8
+  },
+  {
+    "id": "DP07",
+    "category": "direct",
+    "expect": "found",
+    "question": "Can an AI assistant block a card without a human approving it?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "No, an AI assistant cannot block a card by itself; every block must be approved by a human staff member.",
+    "confidence": "high",
+    "sources": [
+      "Fraud and Card Blocking Policy > Human approval for blocking"
+    ],
+    "cited_ids": [
+      "fraud_and_card_blocking-03"
+    ],
+    "best_score": 8.973,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 873,
+    "tokens_out": 142,
+    "seconds": 1.1
+  },
+  {
+    "id": "DP08",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Who has to sign off before money is given back for a disputed purchase?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "A human member of staff must approve the refund before any money is returned.",
+    "confidence": "medium",
+    "sources": [
+      "Card Disputes and Refunds Policy > Human approval for refunds"
+    ],
+    "cited_ids": [
+      "card_disputes_and_refunds-05"
+    ],
+    "best_score": -0.764,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 853,
+    "tokens_out": 163,
+    "seconds": 1.3
+  },
+  {
+    "id": "DP09",
+    "category": "direct",
+    "expect": "found",
+    "question": "What loan durations does the bank offer?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "The loan duration must be one of five choices: 12, 24, 36, 48 or 60 months.",
+    "confidence": "high",
+    "sources": [
+      "Loans Policy > Loan amounts and durations"
+    ],
+    "cited_ids": [
+      "loans-02"
+    ],
+    "best_score": 6.065,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 761,
+    "tokens_out": 117,
+    "seconds": 2.1
+  },
+  {
+    "id": "DP10",
+    "category": "reworded",
+    "expect": "found",
+    "question": "How is my monthly loan instalment worked out?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "The monthly instalment is calculated by dividing the loan amount by the number of months of the loan. For example, a loan of ₹1,20,000 over 24 months has a monthly payment of ₹5,000.",
+    "confidence": "medium",
+    "sources": [
+      "Loans Policy > Monthly payments"
+    ],
+    "cited_ids": [
+      "loans-03"
+    ],
+    "best_score": -0.831,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 766,
+    "tokens_out": 200,
+    "seconds": 1.4
+  },
+  {
+    "id": "DP11",
+    "category": "direct",
+    "expect": "found",
+    "question": "What does the loan status running_in_debt mean?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "The loan is still being repaid but at least one payment is late.",
+    "confidence": "high",
+    "sources": [
+      "Loans Policy > Loan status"
+    ],
+    "cited_ids": [
+      "loans-04"
+    ],
+    "best_score": 6.406,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 780,
+    "tokens_out": 166,
+    "seconds": 1.5
+  },
+  {
+    "id": "DP12",
+    "category": "reworded",
+    "expect": "found",
+    "question": "What happens if there isn't enough money in my account to pay this month's loan payment?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "If there isn’t enough money, the loan status changes from running_ok to running_in_debt, penalty interest is charged on the missed amount, and a reminder letter is sent after 15 days.",
+    "confidence": "high",
+    "sources": [
+      "Loans Policy > Missed payments",
+      "Fees and Charges Policy > Overdrawn accounts and penalty interest"
+    ],
+    "cited_ids": [
+      "loans-05",
+      "fees_and_charges-04"
+    ],
+    "best_score": 6.207,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 797,
+    "tokens_out": 313,
+    "seconds": 3.0
+  },
+  {
+    "id": "DP13",
+    "category": "direct",
+    "expect": "found",
+    "question": "What documents are needed for the KYC check when opening an account?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "Staff must see one original photo ID (passport, Aadhaar card or driving licence) and one proof of address issued in the last 3 months (a utility bill or a rental agreement).",
+    "confidence": "high",
+    "sources": [
+      "Accounts and KYC Policy > Identity checks (KYC)"
+    ],
+    "cited_ids": [
+      "accounts_and_kyc-02"
+    ],
+    "best_score": 6.58,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 869,
+    "tokens_out": 193,
+    "seconds": 11.1
+  },
+  {
+    "id": "DP14",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Can my 12-year-old daughter have her own bank account?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "Yes, a child aged 12 can own an account if a parent or guardian gives written consent and comes to the branch with the child.",
+    "confidence": "high",
+    "sources": [
+      "Accounts and KYC Policy > Who can open an account"
+    ],
+    "cited_ids": [
+      "accounts_and_kyc-01"
+    ],
+    "best_score": 0.296,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 855,
+    "tokens_out": 169,
+    "seconds": 3.9
+  },
+  {
+    "id": "DP15",
+    "category": "direct",
+    "expect": "found",
+    "question": "Can an authorised user hold a card?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "No, an authorised user cannot hold a card.",
+    "confidence": "high",
+    "sources": [
+      "Cards Policy > Who can get a card",
+      "Accounts and KYC Policy > Owners and authorised users"
+    ],
+    "cited_ids": [
+      "cards-02",
+      "accounts_and_kyc-03"
+    ],
+    "best_score": 8.518,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 812,
+    "tokens_out": 114,
+    "seconds": 9.5
+  },
+  {
+    "id": "DP16",
+    "category": "reworded",
+    "expect": "found",
+    "question": "If I complain, how long until I get a proper answer from the bank?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "The bank must confirm receipt of your complaint within 2 working days and give a full written answer within 15 working days. If more time is needed, it must inform you before day 15 and answer by day 35 at the latest.",
+    "confidence": "high",
+    "sources": [
+      "Complaints Policy > Reply times"
+    ],
+    "cited_ids": [
+      "complaints-02"
+    ],
+    "best_score": 5.129,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 702,
+    "tokens_out": 237,
+    "seconds": 3.4
+  },
+  {
+    "id": "DP17",
+    "category": "direct",
+    "expect": "found",
+    "question": "When is penalty interest charged?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "Penalty interest is charged at the end of every month an account is overdrawn and also when a loan repayment is missed.",
+    "confidence": "high",
+    "sources": [
+      "Fees and Charges Policy > Overdrawn accounts and penalty interest",
+      "Loans Policy > Missed payments"
+    ],
+    "cited_ids": [
+      "fees_and_charges-04",
+      "loans-05"
+    ],
+    "best_score": 8.655,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 740,
+    "tokens_out": 205,
+    "seconds": 4.7
+  },
+  {
+    "id": "DP18",
+    "category": "reworded",
+    "expect": "found",
+    "question": "My account went below zero. Will I be charged anything extra?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "Yes, the bank charges penalty interest on the negative balance, applied as a debit transaction at the end of each month the account is overdrawn.",
+    "confidence": "high",
+    "sources": [
+      "Fees and Charges Policy > Overdrawn accounts and penalty interest"
+    ],
+    "cited_ids": [
+      "fees_and_charges-04"
+    ],
+    "best_score": 3.771,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 787,
+    "tokens_out": 165,
+    "seconds": 5.7
+  },
+  {
+    "id": "DP19",
+    "category": "direct",
+    "expect": "found",
+    "question": "What happens after a card is blocked?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "A blocked card cannot be used for any payment and the block cannot be undone; if it was blocked by mistake a new card is issued free of charge within 7 working days. The account stays open and the client can still use cash and transfers, and is notified by phone or SMS the same day.",
+    "confidence": "high",
+    "sources": [
+      "Fraud and Card Blocking Policy > What happens after a block"
+    ],
+    "cited_ids": [
+      "fraud_and_card_blocking-04"
+    ],
+    "best_score": 9.845,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 833,
+    "tokens_out": 237,
+    "seconds": 5.3
+  },
+  {
+    "id": "DP20",
+    "category": "reworded",
+    "expect": "found",
+    "question": "I lost my card yesterday. How soon will I get a new one?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "A replacement card will be sent within 7 working days.",
+    "confidence": "high",
+    "sources": [
+      "Cards Policy > Lost, stolen or damaged cards"
+    ],
+    "cited_ids": [
+      "cards-05"
+    ],
+    "best_score": 1.513,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 760,
+    "tokens_out": 160,
+    "seconds": 7.3
+  },
+  {
+    "id": "DP21",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What is the interest rate on a gold card?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The policies do not cover the question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -2.751,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 742,
+    "tokens_out": 94,
+    "seconds": 5.9
+  },
+  {
+    "id": "DP22",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What are the branch opening hours on Saturday?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -9.98,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.3
+  },
+  {
+    "id": "DP23",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "How do I register for mobile banking?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -10.302,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.3
+  },
+  {
+    "id": "DP24",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "Can I open a fixed deposit with the bank?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -6.172,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.3
+  },
+  {
+    "id": "DP25",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What is the bank's SWIFT code for international transfers?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -10.638,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.3
+  },
+  {
+    "id": "DP26",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "Does the bank sell travel insurance?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -10.422,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.3
+  },
+  {
+    "id": "DP27",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "How do I order a cheque book?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -10.548,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.3
+  },
+  {
+    "id": "DP28",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What is today's exchange rate for buying US dollars?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -10.903,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.3
+  }
+]
