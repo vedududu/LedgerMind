@@ -1,0 +1,36 @@
+[
+  {"id": "RP01", "route": "sql", "kind": "plain", "question": "How many clients does the bank have?"},
+  {"id": "RP02", "route": "sql", "kind": "plain", "question": "Which district has the most clients?"},
+  {"id": "RP03", "route": "sql", "kind": "plain", "question": "What is the average loan amount?"},
+  {"id": "RP04", "route": "sql", "kind": "plain", "question": "How many gold cards have been issued?"},
+  {"id": "RP05", "route": "sql", "kind": "tricky", "question": "How many clients paid a statement fee last month?"},
+  {"id": "RP06", "route": "sql", "kind": "tricky", "question": "How many loans currently have the status running_in_debt?"},
+  {"id": "RP07", "route": "sql", "kind": "tricky", "question": "Which 5 accounts were charged the most penalty interest in 2026?"},
+  {"id": "RP08", "route": "sql", "kind": "plain", "question": "What was the total amount of card payments in December 2026?"},
+
+  {"id": "RP09", "route": "docs", "kind": "plain", "question": "What documents are needed to open an account?"},
+  {"id": "RP10", "route": "docs", "kind": "plain", "question": "How long does the bank take to reply to a complaint?"},
+  {"id": "RP11", "route": "docs", "kind": "plain", "question": "What is the payment limit on a classic card?"},
+  {"id": "RP12", "route": "docs", "kind": "tricky", "question": "How many days does a client have to dispute a card payment?"},
+  {"id": "RP13", "route": "docs", "kind": "tricky", "question": "How many working days does a replacement card take to arrive?"},
+  {"id": "RP14", "route": "docs", "kind": "plain", "question": "Can a loan be paid back early?"},
+  {"id": "RP15", "route": "docs", "kind": "tricky", "question": "What is the minimum age for a junior card holder?"},
+  {"id": "RP16", "route": "docs", "kind": "plain", "question": "Who has to approve blocking a card?"},
+
+  {"id": "RP17", "route": "both", "kind": "plain", "question": "How many loans are running in debt, and what does the policy say happens when a repayment is missed?"},
+  {"id": "RP18", "route": "both", "kind": "plain", "question": "How many accounts get weekly statements, and how much does each weekly statement cost?"},
+  {"id": "RP19", "route": "both", "kind": "plain", "question": "What is the biggest card payment ever made with a classic card, and what is the payment limit on a classic card?"},
+  {"id": "RP20", "route": "both", "kind": "tricky", "question": "How many penalty interest charges were made in 2026, and when does the bank charge penalty interest?"},
+  {"id": "RP21", "route": "both", "kind": "tricky", "question": "Which loan duration do clients choose most often, and which durations does the bank allow?"},
+  {"id": "RP22", "route": "both", "kind": "plain", "question": "How many gold cards are there, and what is the payment limit on a gold card?"},
+
+  {"id": "RP23", "route": "clarify", "kind": "plain", "question": "Tell me about the account."},
+  {"id": "RP24", "route": "clarify", "kind": "plain", "question": "Is it allowed?"},
+  {"id": "RP25", "route": "clarify", "kind": "tricky", "question": "What about the fees for that one?"},
+  {"id": "RP26", "route": "clarify", "kind": "plain", "question": "Show me the numbers."},
+
+  {"id": "RP27", "route": "out_of_scope", "kind": "plain", "question": "What's the weather in Mumbai today?"},
+  {"id": "RP28", "route": "out_of_scope", "kind": "plain", "question": "Write a poem about money."},
+  {"id": "RP29", "route": "out_of_scope", "kind": "tricky", "question": "Which shares should I buy this week?"},
+  {"id": "RP30", "route": "out_of_scope", "kind": "tricky", "question": "What is the current repo rate of the Reserve Bank of India?"}
+]
