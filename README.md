@@ -10,7 +10,9 @@ It refuses what it cannot or must not answer, and asks back when a question is t
 > **pause for human approval**, are built and tested on small toy graphs (see
 > [LangGraph building blocks](#langgraph-building-blocks-part-b-phase-1)), and the SQL agent and the documents
 > agent now work as two **workers** that fill in the same reply slip, connected in one LangGraph graph (see
-> [Two workers](#two-workers-and-the-reply-slip-part-b-phase-2)). The supervisor that chooses between them is next.
+> [Two workers](#two-workers-and-the-reply-slip-part-b-phase-2)), and a **supervisor** now sends each question to the
+> right worker (or both, in the right order) and joins their slips into one answer (see
+> [The supervisor](#the-supervisor-part-b-phase-3)). Actions with human approval are next.
 
 ## Results: SQL agent (held-out exam)
 
@@ -147,7 +149,7 @@ flowchart LR
 
 The fixed route sends **every** question to **both** workers, so one of the two usually spends AI calls for
 nothing ("How many loans?" also asks the policies; "How long do I have to dispute a card payment?" also asks the
-database). Choosing the right worker is the supervisor's job in the next phase.
+database). Choosing the right worker is the supervisor's job (next section).
 
 **Documents worker exam** (practice set only; the grading rules were fixed before the run, and the held-out set
 is saved for the whole-system evaluation):
@@ -164,6 +166,82 @@ is saved for the whole-system evaluation):
 
 "What is the interest rate on a gold card?" passed the search gate (it sounds like a card question), and the
 answer writer correctly said the policies do not cover it. The one mistake is described in the limitations.
+
+## The supervisor (Part B, phase 3)
+
+The supervisor is the bank manager at the front desk: it reads each question, decides who should answer it, and
+hands back **one** answer. It is a LangGraph graph with four steps
+([src/team/supervisor.py](src/team/supervisor.py)):
+
+```mermaid
+flowchart LR
+    S([start]) --> R[supervisor<br/>router: 1 small AI call]
+    R -->|sql| Q[sql_desk]
+    R -->|docs, or both + docs first| D[docs_desk]
+    R -->|clarify / out of scope| C[combine]
+    Q -.->|both: docs next| D
+    Q -.->|cannot answer: second opinion| D
+    D -.->|docs first, rule found| Q
+    D -.->|cannot answer: second opinion| Q
+    Q --> C
+    D --> C
+    C --> E([end: one final answer])
+```
+
+- **Router** ([src/team/router.py](src/team/router.py)): one small AI call (about 660 tokens in, no database
+  schema) that picks one of five routes: `sql` (the bank's records), `docs` (the bank's rules), `both`, `clarify`
+  (too vague: ask back) or `out_of_scope` (not about this bank). For `both` it splits the question into a records
+  part and a rules part. Its JSON reply is checked by code: a broken reply or an unknown route falls back to `both`
+  with the whole question, so a mistake costs extra AI calls instead of a wrong answer.
+- **Docs first.** Some questions need a rule before anything can be counted: *"How many loans are bigger than the
+  maximum the policy allows?"* For these the router sets `docs_first` (only a real JSON `true` counts). The
+  documents worker then goes first, and its answer is handed to the SQL worker inside its question ("Use this rule
+  from the bank's policies: the maximum loan amount is ₹6,00,000"). If the rule is not found, the SQL worker is not
+  asked at all.
+- **Second opinion:** if the only worker asked says "cannot answer", the other worker gets one try.
+- **No worker for clarify / out of scope:** the answer is a clarifying question or a polite "I can only help with
+  LedgerMind Demo Bank's own records and rules", with no worker call.
+- **Combiner** ([src/team/combiner.py](src/team/combiner.py)): one answered slip is passed on as it is (no AI
+  call); two answered slips are joined by one small AI call (about 285 tokens in) that may use only the facts on the
+  slips. Code then checks that every number in the joined answer appears on a slip or in the question; if not, the
+  two answers are shown side by side instead. Confidence is the **lowest** of the slips (a chain is as strong as
+  its weakest link), a half-answered `both` question is capped at MEDIUM and says which part is missing, and the
+  sources are those of the answered slips.
+- **Emergency brake:** a run may take at most 6 steps (the longest real run needs 5). Any crash becomes an error
+  answer; the team never crashes.
+
+**Routing exam** (practice set; the 40-question held-out set was committed **before** the router existed and is
+saved for the whole-system evaluation):
+
+| Practice (30 questions) | Right |
+|---|---|
+| `sql` | 8/8 |
+| `docs` | 8/8 |
+| `both` (all 6 splits read by a person: each part made sense alone) | 6/6 |
+| `clarify` | 4/4 |
+| `out_of_scope` | 4/4 |
+| **Total** | **30/30** (plain 19/19, tricky 11/11) |
+| Tokens (in + out) | 19,868 + 5,275 (about 660 in per question) |
+| Replies the code had to fix (fallback) | 0 |
+
+"Tricky" questions are the ones whose words point to the wrong worker, such as "How many clients paid a statement fee
+last month?" (it mentions a fee, which sounds like a rule, but it is a records count). A route counts as right only if it matches exactly; a fallback `both` counts
+as wrong. No tuning round was needed.
+
+**End-to-end try-out** ([scripts/try_supervisor.py](scripts/try_supervisor.py)): 10 fresh questions that are in
+no exam set, run through the whole team and read by a person (nothing is graded by code). All 10 routes were
+sensible and every number was checked against the database:
+
+| Question | Final answer |
+|---|---|
+| How many junior cards were issued in 2026? | 70 (HIGH) |
+| How many loans have a duration of 60 months, and can the duration be changed after the loan is granted? | "There are 145 loans with a duration of 60 months, and the duration cannot be changed after the loan is granted." (HIGH) |
+| How many card payments made with gold cards were above the classic card payment limit? | docs first: "275 gold card payments were above the classic card payment limit of ₹4,000." (MEDIUM) |
+| Does every account come with a cheque book? | both workers say "cannot answer": "Neither the bank's records nor its policies answer this question." |
+| Can you check that account for me? | asks back: "Which account would you like me to check…?" |
+
+This try-out found one problem, now fixed: joined answers for docs-first questions came back as a bare number
+("275"). The join prompt now asks for full sentences that say what each number counts and name the rule used.
 
 ## How it works (the SQL agent)
 
@@ -226,7 +304,7 @@ Then:
 
 ```powershell
 python -m src.sql_agent.agent "Which 3 districts have the most clients?"   # ask one question
-python -m pytest -q tests                                                  # 248 tests, no AI or internet needed
+python -m pytest -q tests                                                  # 314 tests, no AI or internet needed
 python -m src.evaluation.run_exam evals/practice.json run1                 # sit an exam (uses the AI)
 python -m src.evaluation.report evals/results/practice_run1.json           # its report card
 ```
@@ -245,6 +323,14 @@ The two workers (uses the AI; build the search index first):
 python -m src.team.docs_worker "How long do I have to dispute a card payment?"   # one policy answer as a reply slip
 python -m src.team.team_graph "How many loans does the bank have?"             # both workers, one slip each
 python -m src.evaluation.docs_worker_exam evals/docs_practice.json             # the documents worker exam
+```
+
+The supervisor (uses the AI; build the search index first):
+
+```powershell
+python -m src.team.supervisor "How many loans are running in debt?"   # one question through the whole team
+python -m scripts.try_supervisor                                      # 10 fresh questions, every slip printed
+python -m src.evaluation.routing_exam evals/routing_practice.json     # the routing exam (practice set)
 ```
 
 LangGraph toy graphs (no API key, no models):
@@ -280,6 +366,11 @@ The AI model is `openai/gpt-oss-120b` on Groq, called through the `openai` Pytho
   "answered" **and** cites at least one right section; an uncovered question is right only if the slip says
   "cannot answer"; an error slip is always wrong. The wording of each answer is printed for a person to read, not
   graded by code. The held-out file is refused unless `--final` is given.
+- **Routing** ([src/evaluation/routing_exam.py](src/evaluation/routing_exam.py)): 30 practice and 40 held-out
+  questions, each labelled with the one right route; about a third are "tricky" (their words point to the wrong
+  worker). Only the route is graded, exactly. The report shows a confusion table (right route against chosen
+  route), the split of every `both` question and every clarifying question, for a person to read. The held-out file
+  is refused unless `--final` is given.
 
 ## Limitations
 
@@ -310,8 +401,20 @@ The AI model is `openai/gpt-oss-120b` on Groq, called through the `openai` Pytho
   question the search never found the 60-day dispute rule, so the AI stretched a nearby section ("a fee charged by
   mistake is refunded within 7 working days") and said "not too late", which is wrong. It was labelled MEDIUM, not
   HIGH. It was not tuned away: changing the system for one practice question risks fitting that question only.
-- **Fixed route.** Until the supervisor is built, every question goes to both workers, wasting AI calls on the
-  one that cannot help.
+- **Routing: only the practice set has been run.** 30/30 was measured on questions written by the same person who
+  wrote the router's prompt, so it may be optimistic; one example in the prompt is close to a practice question. The
+  honest number is the held-out set (40 questions), run once in the whole-system evaluation.
+- **Docs first is not measured yet.** The exam sets have no questions where the records part needs a rule first, so
+  the router's `docs_first` choice was checked only on a few fresh questions by hand (all right). The whole-system
+  evaluation will add such questions.
+- **The documents worker can over-infer.** Asked whether cards can be used abroad, it said yes with HIGH
+  confidence, but the policies never mention "abroad" (they talk about shops, online payments and a travel
+  category). Its confidence comes from how well the section matched, not from whether the answer is stated. Not
+  tuned away for one example; to be measured in the whole-system evaluation.
+- **Single-worker answers are terse.** When only one worker answers, its slip is passed on without an AI call, so a
+  records answer reads like a template ("The answer is 70 (junior cards 2026)."). Correct, but not polished.
+- **Order is fixed, not planned freely.** The supervisor follows a fixed map (records first, or rules first when
+  flagged, plus one second opinion); it does not plan longer chains of steps on its own.
 - **Policy search: small, self-written exam.** 72 questions written by the same person who wrote the policies; on
   about 30 answerable questions one question is about 3 percentage points.
 - **Answer-key strictness.** Numbers are compared to 2 decimals; an answer shown as a percentage (42) instead of a
@@ -341,9 +444,9 @@ scripts/            download, database build, synthetic merchants, small try-out
 src/llm.py          one place that talks to the AI provider
 src/sql_agent/      schema reader, SQL writer, guardrails, runner, checks, reviewer, agent
 src/docs_agent/     chunker, embedder, search index (ChromaDB + BM25), hybrid search + reranker + gate, answer writer
-src/team/           the reply slip, the SQL worker, the documents worker, the team graph
-src/evaluation/     question loaders, grader, exam runners, report cards (SQL agent, policy search, documents worker)
+src/team/           the reply slip, the two workers, the team graph, the router, the combiner, the supervisor
+src/evaluation/     question loaders, grader, exam runners, report cards (SQL agent, policy search, documents worker, routing)
 src/learn/          LangGraph toy graphs (learning the building blocks; not used by the app)
-evals/              practice + held-out questions (SQL and policy search), results, tuning log
-tests/              248 pytest tests (fake AI and fake models, tiny test databases)
+evals/              practice + held-out questions (SQL, policy search, routing), results, tuning log
+tests/              314 pytest tests (fake AI and fake models, tiny test databases)
 ```
