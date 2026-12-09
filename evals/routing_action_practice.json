@@ -1,0 +1,25 @@
+[
+  {"id": "AP01", "route": "action", "kind": "plain", "question": "Block card 380, the client says it was stolen."},
+  {"id": "AP02", "route": "action", "kind": "plain", "question": "Please refund 4000 rupees for card payment 588950, the client was charged the wrong amount."},
+  {"id": "AP03", "route": "action", "kind": "plain", "question": "Refund the disputed card payment 1131519 of 800 rupees."},
+  {"id": "AP04", "route": "action", "kind": "tricky", "question": "The police have asked us to block card 23."},
+  {"id": "AP05", "route": "action", "kind": "tricky", "question": "Can you block card 412 for me? The client didn't make these payments."},
+  {"id": "AP06", "route": "action", "kind": "tricky", "question": "Please block Mr Sharma's card."},
+  {"id": "AP07", "route": "action", "kind": "tricky", "question": "Close account 2004 today."},
+
+  {"id": "AP08", "route": "sql", "kind": "tricky", "question": "How many card payments did card 380 make in December 2026?"},
+  {"id": "AP09", "route": "sql", "kind": "tricky", "question": "What was the amount of card payment 588950?"},
+  {"id": "AP10", "route": "sql", "kind": "tricky", "question": "Which account does card 380 belong to?"},
+
+  {"id": "AP11", "route": "docs", "kind": "tricky", "question": "Can a card be blocked because the account is overdrawn?"},
+  {"id": "AP12", "route": "docs", "kind": "tricky", "question": "Who has to approve a refund of a disputed card payment?"},
+  {"id": "AP13", "route": "docs", "kind": "tricky", "question": "When does a refund need a written reason?"},
+
+  {"id": "AP14", "route": "both", "kind": "tricky", "question": "How many card payments did card 380 make last month, and which reasons allow a card to be blocked?"},
+
+  {"id": "AP15", "route": "clarify", "kind": "tricky", "question": "Please sort this out for the client."},
+  {"id": "AP16", "route": "clarify", "kind": "tricky", "question": "Block card 380 and tell me how many payments it made this month."},
+
+  {"id": "AP17", "route": "out_of_scope", "kind": "tricky", "question": "Book a train ticket to Pune for me tomorrow."},
+  {"id": "AP18", "route": "out_of_scope", "kind": "tricky", "question": "Block spam calls on my phone."}
+]

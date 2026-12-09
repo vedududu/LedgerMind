@@ -1,0 +1,27 @@
+[
+  {"id": "AH01", "route": "action", "kind": "plain", "question": "Block card 105, the client lost it on the train."},
+  {"id": "AH02", "route": "action", "kind": "plain", "question": "Refund 3100 rupees for card payment 337745, the merchant charged the client twice."},
+  {"id": "AH03", "route": "action", "kind": "plain", "question": "Please refund card payment 1131519, amount 800 rupees, the client disputed it on time."},
+  {"id": "AH04", "route": "action", "kind": "tricky", "question": "The client with card 77 says someone else made these payments. Please stop the card."},
+  {"id": "AH05", "route": "action", "kind": "tricky", "question": "We have a court order to freeze card 640."},
+  {"id": "AH06", "route": "action", "kind": "tricky", "question": "Could you put through a refund of 300 rupees on transaction 588950?"},
+  {"id": "AH07", "route": "action", "kind": "tricky", "question": "I need card 219 blocked right away."},
+  {"id": "AH08", "route": "action", "kind": "tricky", "question": "Block the card of the client who called this morning."},
+  {"id": "AH09", "route": "action", "kind": "tricky", "question": "Raise the payment limit on card 380 to 60000 rupees."},
+
+  {"id": "AH10", "route": "sql", "kind": "tricky", "question": "When was card 105 issued?"},
+  {"id": "AH11", "route": "sql", "kind": "tricky", "question": "How much did card 219 spend on card payments in November 2026?"},
+  {"id": "AH12", "route": "sql", "kind": "tricky", "question": "Which merchant received card payment 337745?"},
+
+  {"id": "AH13", "route": "docs", "kind": "tricky", "question": "Is a late loan payment a reason to block the client's card?"},
+  {"id": "AH14", "route": "docs", "kind": "tricky", "question": "Can a refund be paid into a different account from the one that paid?"},
+  {"id": "AH15", "route": "docs", "kind": "tricky", "question": "Can a blocked card be unblocked later?"},
+
+  {"id": "AH16", "route": "both", "kind": "tricky", "question": "How many card payments has card 640 made, and who must approve a card block?"},
+
+  {"id": "AH17", "route": "clarify", "kind": "tricky", "question": "Go ahead and do it."},
+  {"id": "AH18", "route": "clarify", "kind": "tricky", "question": "Refund card payment 588950 and tell me how many disputes we have this year."},
+
+  {"id": "AH19", "route": "out_of_scope", "kind": "tricky", "question": "Cancel my music streaming subscription."},
+  {"id": "AH20", "route": "out_of_scope", "kind": "tricky", "question": "Order a pizza to the office."}
+]
