@@ -45,6 +45,12 @@ def table_to_sentence(table):
     return f"Found {len(table)} rows ({columns}). The first {MAX_LISTED_ROWS}: " + "; ".join(rows) + "."
 
 
+def plain_table(table):
+    """The table as plain lists. A slip must hold plain data only: LangGraph cannot save a pandas table with the case."""
+    parts = table.to_dict("split")
+    return {"columns": parts["columns"], "rows": parts["data"]}
+
+
 def sql_worker(question, ask=ask_database) -> Reply:
     """Answer from the database and return a reply slip. `ask` can be swapped for a fake in tests."""
     try:
@@ -60,7 +66,7 @@ def sql_worker(question, ask=ask_database) -> Reply:
             confidence=result["confidence"] or "low",
             sources=[f"SQL: {result['ran_sql']}"],
             details={
-                "table": result["table"],
+                "table": plain_table(result["table"]),
                 "explanation": result["explanation"],
                 "assumptions": result["assumptions"],
                 "warnings": result["warnings"],

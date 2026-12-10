@@ -15,7 +15,7 @@ def ai_reply(**boxes):
     return json.dumps(boxes)
 
 
-def test_the_router_and_the_exam_use_the_same_five_routes():
+def test_the_router_and_the_exam_use_the_same_six_routes():
     assert ROUTES == EXAM_ROUTES
     assert all(f'"{route}"' in RULES for route in ROUTES)
 
@@ -32,6 +32,7 @@ def test_the_prompt_holds_the_question():
         (ai_reply(route="both", sql_question="How many loans are in debt?", docs_question="What happens when a payment is missed?"),
          "both", "How many loans are in debt?", "What happens when a payment is missed?"),
         (ai_reply(route="out_of_scope", reason="weather"), "out_of_scope", "", ""),
+        (ai_reply(route="action", sql_question="Block card 9999.", reason="a request"), "action", "", ""),  # no desk part
         (ai_reply(route=" SQL "), "sql", Q, ""),  # spaces and capitals are forgiven
     ],
 )
@@ -55,6 +56,10 @@ def test_a_good_reply_becomes_a_decision(reply, route, sql_question, docs_questi
 def test_docs_first_counts_only_when_it_is_a_real_true(reply, docs_first):
     assert read_route(reply, Q)["docs_first"] is docs_first
 
+
+def test_the_rules_say_what_an_action_is_and_that_a_mixed_message_is_asked_back():
+    assert "DO something" in RULES
+    assert 'AND asks a question, choose "clarify"' in RULES
 
 def test_the_rules_explain_when_the_docs_desk_goes_first():
     assert '"docs_first"' in RULES
@@ -117,3 +122,4 @@ def test_a_crashed_ai_falls_back_to_both_desks():
     chosen = route_question(Q, ask=broken_ai)
     assert (chosen["route"], chosen["sql_question"], chosen["docs_question"]) == ("both", Q, Q)
     assert "Groq did not answer" in chosen["problems"][0]
+    

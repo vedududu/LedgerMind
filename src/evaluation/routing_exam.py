@@ -1,18 +1,20 @@
 """The routing exam: does the supervisor send each question to the right desk(s)?
 
-The five routes:
+The six routes:
     sql           needs numbers from the bank's database
     docs          needs the bank's own rules (the policy documents)
     both          needs numbers AND rules
     clarify       too vague to answer safely: ask the person a question back
     out_of_scope  not about LedgerMind Demo Bank's own data or rules
+    action        a request to DO something (block a card, refund a payment): the actions desk proposes it
 
 Grading rule, fixed BEFORE the run: a question is right only if the router chose exactly its route.
 (Falling back to "both" for a one-desk question counts as wrong: it works, but it wastes a desk.)
 Only the router is asked, not the workers: about 1 small Groq call per question.
 
 Run it:  python -m src.evaluation.routing_exam evals/routing_practice.json
-The held-out file is refused unless you add --final (it is run once, in B6).
+         python -m src.evaluation.routing_exam evals/routing_action_practice.json
+The held-out files are refused unless you add --final (each is run once, in B6).
 """
 
 import json
@@ -24,9 +26,8 @@ from pathlib import Path
 from src.evaluation.docs_exam import RESULTS_DIR, fraction
 from src.team.router import route_question
 
-ROUTES = ("sql", "docs", "both", "clarify", "out_of_scope")
+ROUTES = ("sql", "docs", "both", "clarify", "out_of_scope", "action")
 KINDS = ("plain", "tricky")  # tricky = has a trap word, such as "how many" in a rules question
-
 
 def load_routing_questions(path):
     """Read a routing question set and stop with a clear error if any question is badly written."""

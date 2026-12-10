@@ -9,19 +9,25 @@ from src.team.router import decision
 
 PRACTICE = "evals/routing_practice.json"
 HELDOUT = "evals/routing_heldout.json"
+ACTION_PRACTICE = "evals/routing_action_practice.json"
+ACTION_HELDOUT = "evals/routing_action_heldout.json"
+QUESTION_ROUTES = set(ROUTES) - {"action"}  # the B3 sets were written before the action route existed
 
 
-@pytest.mark.parametrize("path, prefix", [(PRACTICE, "RP"), (HELDOUT, "RH")])
-def test_the_real_question_sets_load_and_cover_every_route(path, prefix):
+@pytest.mark.parametrize("path, prefix, routes", [
+    (PRACTICE, "RP", QUESTION_ROUTES), (HELDOUT, "RH", QUESTION_ROUTES),
+    (ACTION_PRACTICE, "AP", set(ROUTES)), (ACTION_HELDOUT, "AH", set(ROUTES)),
+])
+def test_the_real_question_sets_load_and_cover_their_routes(path, prefix, routes):
     questions = load_routing_questions(path)
-    assert {q["route"] for q in questions} == set(ROUTES)
+    assert {q["route"] for q in questions} == routes
     assert all(q["id"].startswith(prefix) for q in questions)
 
 
-def test_practice_and_heldout_share_no_question():
-    practice = {q["question"].lower() for q in load_routing_questions(PRACTICE)}
-    heldout = {q["question"].lower() for q in load_routing_questions(HELDOUT)}
-    assert practice.isdisjoint(heldout)
+def test_no_question_is_in_two_sets():
+    sets = [{q["question"].lower() for q in load_routing_questions(path)}
+            for path in (PRACTICE, HELDOUT, ACTION_PRACTICE, ACTION_HELDOUT)]
+    assert sum(len(s) for s in sets) == len(set().union(*sets))
 
 
 def write(tmp_path, questions):

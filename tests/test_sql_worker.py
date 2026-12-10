@@ -1,5 +1,7 @@
 """Tests for the SQL worker. A fake ask_database stands in for Part A, so there are no AI calls."""
 
+import json
+
 import pandas as pd
 import pytest
 
@@ -59,7 +61,8 @@ def test_an_answered_result_becomes_an_answered_slip_with_the_sql_as_source():
     assert slip["answer"] == "The answer is 682 (total loans)."
     assert slip["confidence"] == "high"
     assert slip["sources"] == ["SQL: SELECT COUNT(*) AS total_loans FROM loans LIMIT 1000"]  # the SQL that really ran
-    assert slip["details"]["table"].iat[0, 0] == 682
+    saved = json.loads(json.dumps(slip))  # fails if the slip holds anything but plain data
+    assert saved["details"]["table"] == {"columns": ["total_loans"], "rows": [[682]]}
 
 
 @pytest.mark.parametrize(

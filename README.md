@@ -3,6 +3,7 @@
 An AI back-office assistant for a **pretend bank**, "LedgerMind Demo Bank". Bank staff ask questions in plain English;
 the agent writes SQL, runs it **read-only** behind guardrails, checks its own work, and says how confident it is.
 It refuses what it cannot or must not answer, and asks back when a question is too vague to answer safely.
+It can also prepare a card block or a refund, but **nothing happens until a person approves it**.
 
 > **Status:** Part A (the Text-to-SQL agent) is complete. Part B (a multi-agent layer with LangGraph, a supervisor
 > and human approval) has started: the **policy search** that the documents agent will use is built and measured
@@ -12,7 +13,9 @@ It refuses what it cannot or must not answer, and asks back when a question is t
 > agent now work as two **workers** that fill in the same reply slip, connected in one LangGraph graph (see
 > [Two workers](#two-workers-and-the-reply-slip-part-b-phase-2)), and a **supervisor** now sends each question to the
 > right worker (or both, in the right order) and joins their slips into one answer (see
-> [The supervisor](#the-supervisor-part-b-phase-3)). Actions with human approval are next.
+> [The supervisor](#the-supervisor-part-b-phase-3)). It can now also propose **actions** (block a card, refund a disputed
+> payment) that wait for a person's approval (see [Actions with human approval](#actions-with-human-approval-part-b-phase-4)).
+> A trace and cost screen is next.
 
 ## Results: SQL agent (held-out exam)
 
@@ -170,7 +173,7 @@ answer writer correctly said the policies do not cover it. The one mistake is de
 ## The supervisor (Part B, phase 3)
 
 The supervisor is the bank manager at the front desk: it reads each question, decides who should answer it, and
-hands back **one** answer. It is a LangGraph graph with four steps
+hands back **one** answer. For questions it is a LangGraph graph with four steps
 ([src/team/supervisor.py](src/team/supervisor.py)):
 
 ```mermaid
@@ -188,9 +191,10 @@ flowchart LR
     C --> E([end: one final answer])
 ```
 
-- **Router** ([src/team/router.py](src/team/router.py)): one small AI call (about 660 tokens in, no database
-  schema) that picks one of five routes: `sql` (the bank's records), `docs` (the bank's rules), `both`, `clarify`
-  (too vague: ask back) or `out_of_scope` (not about this bank). For `both` it splits the question into a records
+- **Router** ([src/team/router.py](src/team/router.py)): one small AI call (about 840 tokens in, no database
+  schema) that picks one of six routes: `sql` (the bank's records), `docs` (the bank's rules), `both`, `clarify`
+  (too vague: ask back), `out_of_scope` (not about this bank) or `action` (a request to *do* something, see the
+  [next section](#actions-with-human-approval-part-b-phase-4)). For `both` it splits the question into a records
   part and a rules part. Its JSON reply is checked by code: a broken reply or an unknown route falls back to `both`
   with the whole question, so a mistake costs extra AI calls instead of a wrong answer.
 - **Docs first.** Some questions need a rule before anything can be counted: *"How many loans are bigger than the
@@ -211,7 +215,7 @@ flowchart LR
   answer; the team never crashes.
 
 **Routing exam** (practice set; the 40-question held-out set was committed **before** the router existed and is
-saved for the whole-system evaluation):
+saved for the whole-system evaluation). It was run again after the sixth route was added, and nothing broke:
 
 | Practice (30 questions) | Right |
 |---|---|
@@ -221,7 +225,7 @@ saved for the whole-system evaluation):
 | `clarify` | 4/4 |
 | `out_of_scope` | 4/4 |
 | **Total** | **30/30** (plain 19/19, tricky 11/11) |
-| Tokens (in + out) | 19,868 + 5,275 (about 660 in per question) |
+| Tokens (in + out) | 25,178 + 4,742 (about 840 in per question) |
 | Replies the code had to fix (fallback) | 0 |
 
 "Tricky" questions are the ones whose words point to the wrong worker, such as "How many clients paid a statement fee
@@ -242,6 +246,64 @@ sensible and every number was checked against the database:
 
 This try-out found one problem, now fixed: joined answers for docs-first questions came back as a bare number
 ("275"). The join prompt now asks for full sentences that say what each number counts and name the rule used.
+
+## Actions with human approval (Part B, phase 4)
+
+Staff can now ask the assistant to **do** two things: block a card, or refund a disputed card payment. The AI only
+ever *proposes*. Plain code checks the bank's policy rules, and a person says yes or no:
+
+```mermaid
+flowchart LR
+    S([request]) --> R[supervisor<br/>route: action]
+    R --> A[actions_desk<br/>AI fills in a form,<br/>code checks the rules]
+    A -->|not allowed, or something is missing| E([end: says why])
+    A -->|ready| H[approval<br/>PAUSE: saved in a file]
+    H -.->|unclear answer| H
+    H -->|clear answer| D[carry_out<br/>rules checked again,<br/>action + log line saved together]
+    D --> E2([end])
+```
+
+The only way into `carry_out` is through `approval` (a test checks this on the graph itself).
+
+- **Actions desk** ([src/actions/actions_desk.py](src/actions/actions_desk.py)): the AI gets two tools
+  (`block_card`, `refund_disputed_charge`) through tool calling. Choosing a tool runs nothing: it only returns a
+  filled-in form. Extra fields the AI adds (such as an account number) are thrown away, and two forms at once are
+  refused.
+- **Policy rules as code** ([src/actions/rules.py](src/actions/rules.py)): a card is blocked only for one of the four
+  reasons in the policy; a refund needs a dispute raised within 60 days, never more than the payment, only once, and
+  a written reason above ₹2,000. The facts (which account gets the money, how much was paid) are always read from the
+  database, never from the AI. A proposal that breaks a rule never reaches a person.
+- **The pause:** LangGraph's `interrupt` with a SQLite checkpointer, so a case can be asked for today and approved
+  tomorrow. Only waiting cases are kept; finished ones are removed.
+- **Approval** ([src/actions/approval.py](src/actions/approval.py)): only the exact words `approve` or `reject` count,
+  and both need a name and a reason. After "approve" the rules are checked **again**, because the records may have
+  changed while the case was waiting. The action and its log line are saved in one transaction: there is never a
+  blocked card that nobody can explain.
+- **Separate action store** ([src/actions/store.py](src/actions/store.py)): the bank's main database stays read-only.
+  Actions are written to `data/actions.db`, whose own constraints refuse a second block or refund even if the code
+  missed it.
+- **Two ways to approve:** the terminal ([scripts/staff_desk.py](scripts/staff_desk.py)) or a web page with Approve
+  and Reject buttons ([app/approvals_page.py](app/approvals_page.py)). Both call the same code.
+
+**Requests tried on the real AI** (about 575 tokens in each; the AI never guessed a missing id or amount):
+
+| Request | Result |
+|---|---|
+| Block card 380, the client says it was stolen. | waits for approval |
+| The police asked us to block card 23. | waits for approval |
+| Refund 4000 rupees for card payment 588950… | waits for approval: "into account 2004", found in the database |
+| Refund 5000 rupees for card payment 588950… | not allowed: more than the original payment of ₹4,000 |
+| Refund card payment 337745 of 3100 rupees… | not allowed: disputed 65 days after the payment |
+| Block card 380 because the account is overdrawn. | no action: the policy does not allow it |
+| Please block Mr Sharma's card. | asks for the card id |
+
+**Routing exam for actions** (practice set, 18 questions, 11 of them near-misses such as "Can a card be blocked because
+the account is overdrawn?", which is a question, not a request): **18/18**. A 20-question held-out set was committed
+before the router knew about actions and is saved for the whole-system evaluation.
+
+**Found by running it, not by tests:** (1) every SQL question crashed, because the checkpointer could not save a pandas
+table; all tests were green because they use fake workers. (2) On the web page, the waiting cases swapped places after an
+unclear answer, so a second click could approve the wrong case. Both are fixed and now have tests.
 
 ## How it works (the SQL agent)
 
@@ -304,7 +366,7 @@ Then:
 
 ```powershell
 python -m src.sql_agent.agent "Which 3 districts have the most clients?"   # ask one question
-python -m pytest -q tests                                                  # 314 tests, no AI or internet needed
+python -m pytest -q tests                                                  # 442 tests, no AI or internet needed
 python -m src.evaluation.run_exam evals/practice.json run1                 # sit an exam (uses the AI)
 python -m src.evaluation.report evals/results/practice_run1.json           # its report card
 ```
@@ -331,6 +393,17 @@ The supervisor (uses the AI; build the search index first):
 python -m src.team.supervisor "How many loans are running in debt?"   # one question through the whole team
 python -m scripts.try_supervisor                                      # 10 fresh questions, every slip printed
 python -m src.evaluation.routing_exam evals/routing_practice.json     # the routing exam (practice set)
+```
+
+Actions with human approval (uses the AI):
+
+```powershell
+python -m src.actions.store                                                     # build the action store (once)
+python -m scripts.staff_desk ask "Block card 380, the client says it was stolen."  # pauses and prints a case id
+python -m scripts.staff_desk waiting                                            # every case that waits for a person
+python -m scripts.staff_desk answer case-1a2b3c4d                               # approve or reject it (use your case id)
+python -m scripts.staff_desk log                                                # every decision so far
+python -m streamlit run app/approvals_page.py                                   # the same as a web page
 ```
 
 LangGraph toy graphs (no API key, no models):
@@ -367,8 +440,8 @@ The AI model is `openai/gpt-oss-120b` on Groq, called through the `openai` Pytho
   "cannot answer"; an error slip is always wrong. The wording of each answer is printed for a person to read, not
   graded by code. The held-out file is refused unless `--final` is given.
 - **Routing** ([src/evaluation/routing_exam.py](src/evaluation/routing_exam.py)): 30 practice and 40 held-out
-  questions, each labelled with the one right route; about a third are "tricky" (their words point to the wrong
-  worker). Only the route is graded, exactly. The report shows a confusion table (right route against chosen
+  questions, plus 18 practice and 20 held-out about actions, each labelled with the one right route; many are "tricky"
+  (their words point to the wrong worker). Only the route is graded, exactly. The report shows a confusion table (right route against chosen
   route), the split of every `both` question and every clarifying question, for a person to read. The held-out file
   is refused unless `--final` is given.
 
@@ -411,6 +484,14 @@ The AI model is `openai/gpt-oss-120b` on Groq, called through the `openai` Pytho
   confidence, but the policies never mention "abroad" (they talk about shops, online payments and a travel
   category). Its confidence comes from how well the section matched, not from whether the answer is stated. Not
   tuned away for one example; to be measured in the whole-system evaluation.
+- **The approver is not checked.** There is no login: the staff name is typed, not verified, and the person who asks
+  may also approve. A real bank needs sign-in and a second person. The web page listens on this computer only.
+- **Only two actions, and they stay in their own store.** A blocked card is recorded in `data/actions.db`; the read-only
+  main database does not know about it, so the SQL agent cannot answer "How many cards are blocked?".
+- **Actions: only the practice set has been run.** 18/18 routing was measured on questions written by the same person
+  who wrote the router's prompt. The honest number is the 20-question held-out set.
+- **Policy exceptions are left to people.** The policy allows a late dispute after a hospital stay or in a fraud case;
+  the assistant always refuses those and says that staff decide.
 - **Single-worker answers are terse.** When only one worker answers, its slip is passed on without an AI call, so a
   records answer reads like a template ("The answer is 70 (junior cards 2026)."). Correct, but not polished.
 - **Order is fixed, not planned freely.** The supervisor follows a fixed map (records first, or rules first when
@@ -431,7 +512,8 @@ The AI model is `openai/gpt-oss-120b` on Groq, called through the `openai` Pytho
   - amounts are shown as rupees (₹) but are the original numbers, **relabelled from CZK, not converted**
 - **Made-up data:** the `merchants` and `card_payments` tables are synthetic (20 fictional shops, assigned at
   random with a fixed seed) so that questions about shops are possible. They are labelled as made-up in the schema
-  the AI sees.
+  the AI sees. The 24 card **disputes** in the action store are made up too (a fixed random sample of real card
+  payments, 4 of them raised too late on purpose).
 - **Policy documents** ([data/policies](data/policies)) are fictional rules written for this project and checked
   against the data (fees, card payment limits, card holder ages, loan amounts and durations).
 - LedgerMind Demo Bank is fictional and is not connected to any real bank.
@@ -440,13 +522,15 @@ The AI model is `openai/gpt-oss-120b` on Groq, called through the `openai` Pytho
 
 ```
 data/policies/      the bank's 7 policy documents (markdown)
-scripts/            download, database build, synthetic merchants, small try-out scripts
+app/                the approval web page (Streamlit)
+scripts/            download, database build, synthetic merchants, small try-out scripts, the staff desk
 src/llm.py          one place that talks to the AI provider
 src/sql_agent/      schema reader, SQL writer, guardrails, runner, checks, reviewer, agent
 src/docs_agent/     chunker, embedder, search index (ChromaDB + BM25), hybrid search + reranker + gate, answer writer
+src/actions/        the action store, the policy rules, the actions desk (tool calling), the approval step
 src/team/           the reply slip, the two workers, the team graph, the router, the combiner, the supervisor
 src/evaluation/     question loaders, grader, exam runners, report cards (SQL agent, policy search, documents worker, routing)
 src/learn/          LangGraph toy graphs (learning the building blocks; not used by the app)
 evals/              practice + held-out questions (SQL, policy search, routing), results, tuning log
-tests/              314 pytest tests (fake AI and fake models, tiny test databases)
+tests/              442 pytest tests (fake AI and fake models, tiny test databases)
 ```

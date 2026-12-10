@@ -11,9 +11,9 @@
     "docs_question": "",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 659,
-    "tokens_out": 113,
-    "seconds": 0.9
+    "tokens_in": 836,
+    "tokens_out": 107,
+    "seconds": 0.6
   },
   {
     "id": "RP02",
@@ -22,14 +22,14 @@
     "expected": "sql",
     "got": "sql",
     "right": true,
-    "reason": "Needs a count from records",
+    "reason": "Needs client count per district from records",
     "sql_question": "Which district has the most clients?",
     "docs_question": "",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 658,
-    "tokens_out": 124,
-    "seconds": 0.7
+    "tokens_in": 835,
+    "tokens_out": 114,
+    "seconds": 0.3
   },
   {
     "id": "RP03",
@@ -43,9 +43,9 @@
     "docs_question": "",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 658,
-    "tokens_out": 119,
-    "seconds": 0.7
+    "tokens_in": 835,
+    "tokens_out": 112,
+    "seconds": 0.3
   },
   {
     "id": "RP04",
@@ -54,14 +54,14 @@
     "expected": "sql",
     "got": "sql",
     "right": true,
-    "reason": "The question asks for a count from the bank's records.",
+    "reason": "The request asks for a count from the bank's records.",
     "sql_question": "How many gold cards have been issued?",
     "docs_question": "",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 659,
-    "tokens_out": 133,
-    "seconds": 0.7
+    "tokens_in": 836,
+    "tokens_out": 124,
+    "seconds": 0.4
   },
   {
     "id": "RP05",
@@ -70,14 +70,14 @@
     "expected": "sql",
     "got": "sql",
     "right": true,
-    "reason": "The question asks for a count from the bank's records.",
+    "reason": "The request asks for a count from the bank's records.",
     "sql_question": "How many clients paid a statement fee last month?",
     "docs_question": "",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 661,
-    "tokens_out": 157,
-    "seconds": 0.5
+    "tokens_in": 838,
+    "tokens_out": 128,
+    "seconds": 0.3
   },
   {
     "id": "RP06",
@@ -86,14 +86,14 @@
     "expected": "sql",
     "got": "sql",
     "right": true,
-    "reason": "The question requests a count from the bank's loan records.",
+    "reason": "The request asks for a count from the bank's records.",
     "sql_question": "How many loans currently have the status running_in_debt?",
     "docs_question": "",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 663,
-    "tokens_out": 110,
-    "seconds": 0.7
+    "tokens_in": 840,
+    "tokens_out": 117,
+    "seconds": 0.3
   },
   {
     "id": "RP07",
@@ -102,14 +102,14 @@
     "expected": "sql",
     "got": "sql",
     "right": true,
-    "reason": "Needs data from records about penalty interest amounts.",
+    "reason": "The staff asks for a top‑5 list from the bank's records.",
     "sql_question": "Which 5 accounts were charged the most penalty interest in 2026?",
     "docs_question": "",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 666,
-    "tokens_out": 182,
-    "seconds": 0.8
+    "tokens_in": 843,
+    "tokens_out": 130,
+    "seconds": 0.5
   },
   {
     "id": "RP08",
@@ -118,14 +118,14 @@
     "expected": "sql",
     "got": "sql",
     "right": true,
-    "reason": "The request asks for a total amount from the bank's records.",
+    "reason": "The user asks for a sum from the bank's transaction records.",
     "sql_question": "What was the total amount of card payments in December 2026?",
     "docs_question": "",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 665,
-    "tokens_out": 131,
-    "seconds": 0.7
+    "tokens_in": 842,
+    "tokens_out": 248,
+    "seconds": 0.6
   },
   {
     "id": "RP09",
@@ -134,14 +134,14 @@
     "expected": "docs",
     "got": "docs",
     "right": true,
-    "reason": "The answer is a policy rule about required KYC documents.",
+    "reason": "The request asks for policy documents about required account opening documents.",
     "sql_question": "",
     "docs_question": "What documents are needed to open an account?",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 660,
-    "tokens_out": 193,
-    "seconds": 0.6
+    "tokens_in": 837,
+    "tokens_out": 104,
+    "seconds": 0.3
   },
   {
     "id": "RP10",
@@ -150,14 +150,14 @@
     "expected": "docs",
     "got": "docs",
     "right": true,
-    "reason": "The user asks for a policy rule about complaint response time.",
+    "reason": "The question asks for a policy rule about complaint response time.",
     "sql_question": "",
     "docs_question": "How long does the bank take to reply to a complaint?",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 663,
-    "tokens_out": 301,
-    "seconds": 3.4
+    "tokens_in": 840,
+    "tokens_out": 144,
+    "seconds": 0.6
   },
   {
     "id": "RP11",
@@ -166,14 +166,14 @@
     "expected": "docs",
     "got": "docs",
     "right": true,
-    "reason": "asks for a rule about card limits",
+    "reason": "The user asks for a policy rule about card payment limits",
     "sql_question": "",
     "docs_question": "What is the payment limit on a classic card?",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 661,
-    "tokens_out": 123,
-    "seconds": 2.5
+    "tokens_in": 838,
+    "tokens_out": 124,
+    "seconds": 0.3
   },
   {
     "id": "RP12",
@@ -182,14 +182,14 @@
     "expected": "docs",
     "got": "docs",
     "right": true,
-    "reason": "The question seeks a policy rule about the dispute time limit",
+    "reason": "The question asks for a policy rule about the dispute time limit.",
     "sql_question": "",
     "docs_question": "How many days does a client have to dispute a card payment?",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 664,
-    "tokens_out": 234,
-    "seconds": 5.7
+    "tokens_in": 841,
+    "tokens_out": 216,
+    "seconds": 0.9
   },
   {
     "id": "RP13",
@@ -198,14 +198,14 @@
     "expected": "docs",
     "got": "docs",
     "right": true,
-    "reason": "Policy on card replacement delivery time",
+    "reason": "The question asks for a policy rule about card replacement delivery time.",
     "sql_question": "",
     "docs_question": "How many working days does a replacement card take to arrive?",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 663,
-    "tokens_out": 240,
-    "seconds": 3.9
+    "tokens_in": 840,
+    "tokens_out": 164,
+    "seconds": 0.4
   },
   {
     "id": "RP14",
@@ -214,14 +214,14 @@
     "expected": "docs",
     "got": "docs",
     "right": true,
-    "reason": "The question asks about a policy rule regarding early loan repayment.",
+    "reason": "The user asks about a policy rule regarding early loan repayment.",
     "sql_question": "",
     "docs_question": "Can a loan be paid back early?",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 659,
-    "tokens_out": 174,
-    "seconds": 2.7
+    "tokens_in": 836,
+    "tokens_out": 134,
+    "seconds": 0.7
   },
   {
     "id": "RP15",
@@ -230,14 +230,14 @@
     "expected": "docs",
     "got": "docs",
     "right": true,
-    "reason": "The answer is defined in the bank's policy documents.",
+    "reason": "The question asks for a policy rule about age limits.",
     "sql_question": "",
     "docs_question": "What is the minimum age for a junior card holder?",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 662,
-    "tokens_out": 247,
-    "seconds": 6.3
+    "tokens_in": 839,
+    "tokens_out": 187,
+    "seconds": 1.6
   },
   {
     "id": "RP16",
@@ -251,9 +251,9 @@
     "docs_question": "Who has to approve blocking a card?",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 659,
-    "tokens_out": 174,
-    "seconds": 3.1
+    "tokens_in": 836,
+    "tokens_out": 130,
+    "seconds": 1.4
   },
   {
     "id": "RP17",
@@ -262,14 +262,14 @@
     "expected": "both",
     "got": "both",
     "right": true,
-    "reason": "The query asks for a record count and a policy rule.",
+    "reason": "Question asks for a count from records and a policy rule",
     "sql_question": "How many loans are running in debt?",
     "docs_question": "What does the policy say happens when a repayment is missed?",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 672,
-    "tokens_out": 195,
-    "seconds": 7.1
+    "tokens_in": 849,
+    "tokens_out": 253,
+    "seconds": 3.0
   },
   {
     "id": "RP18",
@@ -278,14 +278,14 @@
     "expected": "both",
     "got": "both",
     "right": true,
-    "reason": "One part asks for a count from records, the other asks for a policy cost",
-    "sql_question": "How many accounts get weekly statements?",
-    "docs_question": "How much does each weekly statement cost?",
+    "reason": "One part needs record count, the other needs policy fee",
+    "sql_question": "How many accounts receive weekly statements?",
+    "docs_question": "What is the cost of a weekly statement?",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 667,
-    "tokens_out": 277,
-    "seconds": 2.0
+    "tokens_in": 844,
+    "tokens_out": 226,
+    "seconds": 2.8
   },
   {
     "id": "RP19",
@@ -294,14 +294,14 @@
     "expected": "both",
     "got": "both",
     "right": true,
-    "reason": "The query requires a record (largest payment) and a policy rule (card limit).",
+    "reason": "One part needs a record (biggest payment) and the other a policy rule (payment limit).",
     "sql_question": "What is the biggest card payment ever made with a classic card?",
     "docs_question": "What is the payment limit on a classic card?",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 675,
-    "tokens_out": 236,
-    "seconds": 6.9
+    "tokens_in": 852,
+    "tokens_out": 239,
+    "seconds": 2.9
   },
   {
     "id": "RP20",
@@ -310,14 +310,14 @@
     "expected": "both",
     "got": "both",
     "right": true,
-    "reason": "The query asks for a record count and a policy rule",
+    "reason": "Question asks for a record count and a policy rule",
     "sql_question": "How many penalty interest charges were made in 2026?",
     "docs_question": "When does the bank charge penalty interest?",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 672,
-    "tokens_out": 276,
-    "seconds": 7.2
+    "tokens_in": 849,
+    "tokens_out": 316,
+    "seconds": 6.9
   },
   {
     "id": "RP21",
@@ -326,14 +326,14 @@
     "expected": "both",
     "got": "both",
     "right": true,
-    "reason": "One part asks for record data, the other for policy rules.",
+    "reason": "The query requires data from records and a rule from policy.",
     "sql_question": "Which loan duration do clients choose most often?",
     "docs_question": "Which loan durations does the bank allow?",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 668,
-    "tokens_out": 215,
-    "seconds": 7.0
+    "tokens_in": 845,
+    "tokens_out": 191,
+    "seconds": 2.7
   },
   {
     "id": "RP22",
@@ -342,14 +342,14 @@
     "expected": "both",
     "got": "both",
     "right": true,
-    "reason": "One part asks for a count from records, the other for a policy limit",
+    "reason": "The query needs a count from records and a rule about card limits.",
     "sql_question": "How many gold cards are there?",
     "docs_question": "What is the payment limit on a gold card?",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 669,
-    "tokens_out": 200,
-    "seconds": 2.7
+    "tokens_in": 846,
+    "tokens_out": 160,
+    "seconds": 1.4
   },
   {
     "id": "RP23",
@@ -358,14 +358,14 @@
     "expected": "clarify",
     "got": "clarify",
     "right": true,
-    "reason": "The request is vague and does not specify what aspect of the account is needed.",
+    "reason": "The request is vague and does not specify which account or details.",
     "sql_question": "",
     "docs_question": "",
-    "clarifying_question": "Which specific information about the account would you like (e.g., balance, transaction history, fees, terms, or other details)?",
+    "clarifying_question": "Which account are you referring to, and what information would you like to know?",
     "problems": [],
-    "tokens_in": 657,
-    "tokens_out": 164,
-    "seconds": 5.8
+    "tokens_in": 834,
+    "tokens_out": 202,
+    "seconds": 2.5
   },
   {
     "id": "RP24",
@@ -374,14 +374,14 @@
     "expected": "clarify",
     "got": "clarify",
     "right": true,
-    "reason": "The question is vague and does not indicate a specific record or rule.",
+    "reason": "The request is too vague to determine if it concerns records or policies.",
     "sql_question": "",
     "docs_question": "",
     "clarifying_question": "Could you specify what you are asking about being allowed?",
     "problems": [],
-    "tokens_in": 655,
-    "tokens_out": 131,
-    "seconds": 2.5
+    "tokens_in": 832,
+    "tokens_out": 160,
+    "seconds": 2.6
   },
   {
     "id": "RP25",
@@ -390,14 +390,14 @@
     "expected": "clarify",
     "got": "clarify",
     "right": true,
-    "reason": "The request is vague and does not specify the subject of the fee.",
+    "reason": "The request is vague and does not identify the subject.",
     "sql_question": "",
     "docs_question": "",
-    "clarifying_question": "Could you specify which fee or which account/transaction you are referring to?",
+    "clarifying_question": "Could you specify which fee or which transaction/account you are referring to?",
     "problems": [],
-    "tokens_in": 659,
-    "tokens_out": 272,
-    "seconds": 6.0
+    "tokens_in": 836,
+    "tokens_out": 198,
+    "seconds": 0.6
   },
   {
     "id": "RP26",
@@ -406,14 +406,14 @@
     "expected": "clarify",
     "got": "clarify",
     "right": true,
-    "reason": "The request is vague and does not specify what data or rules are needed.",
+    "reason": "The request is too vague to determine what data is needed.",
     "sql_question": "",
     "docs_question": "",
-    "clarifying_question": "Could you specify which numbers you need – e.g., counts of accounts, transaction totals, fees, or something else?",
+    "clarifying_question": "Could you specify which numbers you need (e.g., number of accounts, transactions, cards, etc.)?",
     "problems": [],
-    "tokens_in": 656,
-    "tokens_out": 158,
-    "seconds": 6.8
+    "tokens_in": 833,
+    "tokens_out": 114,
+    "seconds": 2.3
   },
   {
     "id": "RP27",
@@ -422,14 +422,14 @@
     "expected": "out_of_scope",
     "got": "out_of_scope",
     "right": true,
-    "reason": "The question is about weather, not bank records or policies.",
+    "reason": "The question is unrelated to the bank's records or policies.",
     "sql_question": "",
     "docs_question": "",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 658,
-    "tokens_out": 93,
-    "seconds": 2.7
+    "tokens_in": 835,
+    "tokens_out": 80,
+    "seconds": 2.3
   },
   {
     "id": "RP28",
@@ -438,14 +438,14 @@
     "expected": "out_of_scope",
     "got": "out_of_scope",
     "right": true,
-    "reason": "The request is a creative writing task, not about bank records or policies.",
+    "reason": "User requested a creative poem, not related to bank records or policies.",
     "sql_question": "",
     "docs_question": "",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 657,
-    "tokens_out": 113,
-    "seconds": 1.6
+    "tokens_in": 834,
+    "tokens_out": 118,
+    "seconds": 2.3
   },
   {
     "id": "RP29",
@@ -454,14 +454,14 @@
     "expected": "out_of_scope",
     "got": "out_of_scope",
     "right": true,
-    "reason": "User asks for personal investment advice, which is out of scope.",
+    "reason": "The request asks for personal investment advice, which is not within the bank's records or policies.",
     "sql_question": "",
     "docs_question": "",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 659,
-    "tokens_out": 95,
-    "seconds": 1.6
+    "tokens_in": 836,
+    "tokens_out": 98,
+    "seconds": 2.7
   },
   {
     "id": "RP30",
@@ -470,13 +470,13 @@
     "expected": "out_of_scope",
     "got": "out_of_scope",
     "right": true,
-    "reason": "The question asks about external RBI repo rate, not bank's records or policies.",
+    "reason": "The question asks for external macroeconomic data, not the bank's records or policies.",
     "sql_question": "",
     "docs_question": "",
     "clarifying_question": "",
     "problems": [],
-    "tokens_in": 664,
-    "tokens_out": 95,
-    "seconds": 2.4
+    "tokens_in": 841,
+    "tokens_out": 104,
+    "seconds": 4.4
   }
 ]

@@ -7,6 +7,7 @@ The AI chooses, and the code checks the choice anyway:
   - "both" without a part for each desk -> each desk gets the whole question
   - "sql" or "docs"                     -> the desk gets the person's own words, never a rewritten question
   - "clarify" with no question written  -> a standard question back
+  - "action"                            -> the actions desk gets the person's own words (it only PROPOSES an action)
   - "docs_first" counts only if it is a real true: the rules desk goes first and the SQL desk gets the rule
 
 Run it:  python -m src.team.router "How many loans are running in debt?"   (1 Groq call)
@@ -17,12 +18,12 @@ import sys
 
 from src.llm import ask_llm
 
-ROUTES = ("sql", "docs", "both", "clarify", "out_of_scope")
+ROUTES = ("sql", "docs", "both", "clarify", "out_of_scope", "action")
 SAFE_ROUTE = "both"
 ASK_BACK = "Could you tell me a bit more: which client, account, card, loan or rule do you mean, and what would you like to know?"
 
 RULES = """You are the supervisor of LedgerMind Demo Bank's back-office assistant. Bank staff ask questions.
-You never answer them yourself. You only decide who should answer:
+You never answer them yourself. You only decide who should answer, or who should prepare what they ask for:
 
 - "sql": the answer comes from the bank's RECORDS (its database): counts, totals, averages, lists, top-N, dates
   and amounts about clients, districts, accounts, owners and authorised users, cards, card payments, merchants,
@@ -39,12 +40,19 @@ You never answer them yourself. You only decide who should answer:
   limit", "older than the allowed age") is always "both" with "docs_first" true. Otherwise "docs_first" is false.
 - "clarify": the question is too vague to answer safely, because it does not say what or which.
   Write one short "clarifying_question".
+- "action": the staff member asks you to DO something to one of the bank's cards, accounts or payments (block a card,
+  refund a payment, close an account, change a limit...), not to tell them something. Choose "action" even when an
+  id is missing or the action may not be possible: the actions desk asks back or explains.
+  If one message asks you to do something AND asks a question, choose "clarify" and ask them to send the action
+  on its own.
 - "out_of_scope": not about this bank's own records or rules (general knowledge, news, personal financial advice,
-  other organisations, writing tasks).
+  other organisations, writing tasks), or a request to do something that is not about this bank's cards,
+  accounts or payments.
 
 Words alone do not decide the route. "How many" can ask for a rule ("How many days do I have to...?" is a rule),
-and "fee" can ask for records ("How many clients paid a fee?" is a count). Ask: does the answer come from the
-records, from the rules, or from both?
+and "fee" can ask for records ("How many clients paid a fee?" is a count). "Block" and "refund" can ask about a rule
+("Can a card be blocked for fraud?" is a rule) or about records. Ask first: is this a request to DO something?
+If not: does the answer come from the records, from the rules, or from both?
 
 Reply only with JSON:
 {"route": "...", "sql_question": "...", "docs_question": "...", "docs_first": false, "clarifying_question": "...", "reason": "..."}
@@ -85,6 +93,8 @@ def read_route(reply, question):
         return decision("clarify", clarifying_question=text(answer, "clarifying_question") or ASK_BACK, reason=reason)
     if route == "out_of_scope":
         return decision("out_of_scope", reason=reason)
+    if route == "action":  # the actions desk reads the person's own words; the AI's version is not used
+        return decision("action", reason=reason)
 
     sql_part, docs_part = text(answer, "sql_question"), text(answer, "docs_question")
     if sql_part and docs_part:

@@ -1,0 +1,15 @@
+# The look of the web pages: the project's dark theme with neon lime
+[theme]
+base = "dark"
+primaryColor = "#B8F34A"
+backgroundColor = "#0f120c"
+secondaryBackgroundColor = "#1a2113"
+textColor = "#eef3e6"
+
+# Only this computer can open the page. Without this line, anyone on the same Wi-Fi could try to.
+[server]
+address = "localhost"
+
+# Do not send usage statistics to Streamlit
+[browser]
+gatherUsageStats = false

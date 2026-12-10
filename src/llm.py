@@ -1,7 +1,7 @@
 """One place that talks to the AI.
 
-Every part of LedgerMind that needs the AI calls ask_llm(). If we ever switch to a
-different AI company (or a model running on this computer), only this file changes.
+Every part of LedgerMind that needs the AI calls ask_llm(), or ask_llm_tool() to offer it tools.
+If we ever switch to a different AI company (or a model running on this computer), only this file changes.
 
 Run it:  python -m src.llm
 """
@@ -62,6 +62,26 @@ def ask_llm(prompt, system=None, json_reply=False, temperature=0, usage_log=None
     if usage_log is not None:
         usage_log.append({"in": response.usage.prompt_tokens, "out": response.usage.completion_tokens})
     return response.choices[0].message.content
+
+
+def ask_llm_tool(prompt, tools, system=None, temperature=0, usage_log=None):
+    """Offer the AI some tools (forms it may fill in) and return what it chose.
+
+    Returns {"calls": [(tool name, its fields as JSON text), ...], "text": any words it wrote}.
+    Choosing a tool does NOT run anything: the caller reads the filled-in form and decides.
+    """
+    messages = []
+    if system:
+        messages.append({"role": "system", "content": system})
+    messages.append({"role": "user", "content": prompt})
+
+    response = get_client().chat.completions.create(
+        model=PROVIDERS[PROVIDER]["model"], messages=messages, tools=tools, tool_choice="auto", temperature=temperature)
+    if usage_log is not None:
+        usage_log.append({"in": response.usage.prompt_tokens, "out": response.usage.completion_tokens})
+    message = response.choices[0].message
+    calls = [(call.function.name, call.function.arguments) for call in (message.tool_calls or [])]
+    return {"calls": calls, "text": message.content or ""}
 
 
 if __name__ == "__main__":
