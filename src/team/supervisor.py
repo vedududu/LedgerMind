@@ -1,7 +1,7 @@
 """The supervisor: the whole team in one LangGraph graph.
 
     START -> supervisor (the router: 1 small AI call)
-          -> a QUESTION: sql_desk, docs_desk, both one after the other, or straight to the answer
+          -> a QUESTION: sql_desk, docs_desk, both at the same time, or straight to the answer
              (clarify, out_of_scope)
              -> docs first: when the records part needs a rule's value, the docs desk goes first and the
                 SQL desk gets the rule it found
@@ -59,22 +59,25 @@ class SupervisorCase(TypedDict):
     final: dict                                  # the one answer the person sees
 
 
-def first_desk(state: SupervisorCase) -> str:
-    """After the router: which desk goes first, or straight to the final answer."""
-    if state["decision"]["route"] == "both" and state["decision"].get("docs_first"):
-        return "docs_desk"
-    desks = {"sql": "sql_desk", "both": "sql_desk", "docs": "docs_desk", "action": "actions_desk"}
+def work_together(decision) -> bool:
+    """Do both desks work at the same time? Not when one of them needs the other's answer first."""
+    return decision["route"] == "both" and not decision.get("docs_first")
+
+
+def first_desk(state: SupervisorCase) -> str | list[str]:
+    """After the router: which desk goes first (or both at once), or straight to the final answer."""
+    if work_together(state["decision"]):
+        return ["sql_desk", "docs_desk"]  # a list: LangGraph starts both at the same time and waits for both
+    desks = {"sql": "sql_desk", "both": "docs_desk", "docs": "docs_desk", "action": "actions_desk"}
     return desks.get(state["decision"]["route"], "combine")
 
 
 def next_desk(state: SupervisorCase) -> str:
-    """After a desk: the second half of a 'both' question, a second opinion (once), or the final answer."""
+    """After a desk: the count that needed a rule first, a second opinion (once), or the final answer."""
     route, visited = state["decision"]["route"], state["visited"]
     if route == "both" and state["decision"].get("docs_first"):  # no rule found -> the count cannot be made
         found_rule = state["slips"][-1]["status"] == "answered"
         return "sql_desk" if "sql" not in visited and found_rule else "combine"
-    if route == "both" and "docs" not in visited:
-        return "docs_desk"
     if route in OTHER_DESK and len(visited) == 1 and state["slips"][-1]["status"] == "cannot_answer":
         return OTHER_DESK[route]
     return "combine"
@@ -112,7 +115,10 @@ def build_supervisor_graph(route=route_question, sql=sql_worker, docs=docs_worke
         return {"slips": [docs(state["decision"]["docs_question"] or state["question"])], "visited": ["docs"]}
 
     def combine_desk(state: SupervisorCase) -> dict:
-        return {"final": combine_slips(state["question"], state["decision"], state["slips"])}
+        slips = state["slips"]
+        if work_together(state["decision"]):  # two desks at once: always the records first, then the rules
+            slips = sorted(slips, key=lambda slip: slip["agent"] == "docs")
+        return {"final": combine_slips(state["question"], state["decision"], slips)}
 
     def actions_desk(state: SupervisorCase) -> dict:
         """The AI fills in a form and the rules check it. If it is not ready, its message is the final answer."""

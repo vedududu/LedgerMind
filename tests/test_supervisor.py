@@ -1,6 +1,7 @@
 """Tests for the supervisor graph. A fake router and fake workers: no database, no search models, no Groq."""
 
 import json
+import threading
 from functools import partial
 
 import pytest
@@ -68,9 +69,33 @@ def test_clarify_and_out_of_scope_ask_no_desk(chosen, status, answer):
 
 def test_a_both_question_sends_each_desk_its_own_part_then_joins_the_answers():
     case, asked = run(decision("both", "How many loans are in debt?", "What happens when a payment is missed?"), ask=fake_join)
-    assert asked == [("sql", "How many loans are in debt?"), ("docs", "What happens when a payment is missed?")]
-    assert case["visited"] == ["sql", "docs"]
+    assert sorted(asked) == [("docs", "What happens when a payment is missed?"), ("sql", "How many loans are in debt?")]
+    assert sorted(case["visited"]) == ["docs", "sql"]  # sorted: they work at the same time, so either may be first
     assert (case["final"]["answer"], case["final"]["sources"]) == ("Both parts answered.", ["sql source", "docs source"])
+
+
+def test_a_both_question_lets_the_two_desks_work_at_the_same_time():
+    handshake = threading.Barrier(2, timeout=5)  # each desk waits here for the other one: alone, it gives up after 5 seconds
+
+    def desk(agent, question):
+        handshake.wait()
+        return make_reply(agent, question, "answered", f"{agent} answer", "high", [f"{agent} source"])
+
+    app = build_supervisor_graph(route=fake_router(decision("both", "part 1", "part 2")), sql=partial(desk, "sql"),
+                                 docs=partial(desk, "docs"), combine_slips=partial(combine, ask=fake_join))
+    assert ask_supervisor(Q, app=app)["final"]["answer"] == "Both parts answered."
+
+
+def test_two_desks_at_once_are_joined_only_once():
+    joins = []
+
+    def join(*args, **kwargs):
+        joins.append(args)
+        return fake_join(*args, **kwargs)
+
+    run(decision("both", "part 1", "part 2"), ask=join)
+    assert len(joins) == 1
+
 
 def test_docs_first_asks_the_rules_desk_first_and_gives_its_rule_to_the_sql_desk():
     chosen = decision("both", "How many loans are above the limit?", "What is the loan limit?", docs_first=True)
@@ -111,10 +136,10 @@ def test_no_second_opinion_after_an_error_or_a_question_back(status):
 
 
 def test_the_emergency_brake_stops_a_run_that_takes_too_many_steps():
-    both = decision("both", "part 1", "part 2")
-    case, _ = run(both, ask=fake_join)  # the longest real run (4 nodes) fits under MAX_STEPS...
-    assert (case["visited"], case["final"]["status"]) == (["sql", "docs"], "answered")
-    stopped, _ = run(both, ask=fake_join, max_steps=4)  # ...but not under a limit of 4
+    longest = decision("both", "part 1", "part 2", docs_first=True)
+    case, _ = run(longest, ask=fake_join)  # the longest real run (4 nodes, one after the other) fits under MAX_STEPS...
+    assert (case["visited"], case["final"]["status"]) == (["docs", "sql"], "answered")
+    stopped, _ = run(longest, ask=fake_join, max_steps=4)  # ...but not under a limit of 4
     assert (stopped["final"]["status"], stopped["final"]["answer"]) == ("error", TOO_MANY_STEPS)
     assert MAX_STEPS <= 10
 

@@ -1,0 +1,102 @@
+"""Tests for the chat page. Streamlit's own AppTest runs it without a browser; the practice bank is a fake."""
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from src.team.combiner import final_answer
+
+SQL = "SELECT COUNT(*) FROM cards WHERE card_type = 'gold'"
+CASES = {
+    "How many gold cards are there?": (["sql"], final_answer("", "sql", "answered", "The answer is 88.", "high", [f"SQL: {SQL}"])),
+    "Gold cards and fees?": (["sql", "docs"], final_answer("", "both", "answered", "88 cards, ₹900.", "medium",
+                                                           [f"SQL: {SQL}", "Fees Policy > Card fees"])),
+    "Block card 7, stolen.": (["actions"], final_answer("", "action", "waiting_for_approval", "Block card 7.")),
+    "Break!": (["docs"], final_answer("", "docs", "error", "Error code: 429 - organization org_secret123")),
+    "![x](http://thief.com/a.png)": (["docs"], final_answer("", "docs", "answered", "[click](http://thief.com)", "low", ["A > B"])),
+}
+
+
+class FakeBank:
+    def __init__(self):
+        self.asked = []
+
+    def ask(self, question):
+        self.asked.append(question)
+        visited, final = CASES.get(question, ([], final_answer("", "out_of_scope", "cannot_answer", "I can only help with the bank.")))
+        return {"case_id": "case-1", "visited": visited, "final": final}
+
+
+@pytest.fixture
+def page():
+    app = AppTest.from_file("../app/chat_page.py", default_timeout=30)
+    app.session_state["bank"] = FakeBank()
+    return app.run()
+
+
+def ask(page, question):
+    return page.chat_input[0].set_value(question).run()
+
+
+def words(page):
+    """Everything inside the chat bubbles, in order."""
+    return [text.value for text in page.text]
+
+
+def test_the_page_opens_with_examples_and_asks_nothing(page):
+    assert not page.exception
+    assert len(page.button) == 3
+    assert page.session_state["bank"].asked == []
+
+
+def test_a_question_gets_its_answer(page):
+    ask(page, "How many gold cards are there?")
+    assert words(page) == ["How many gold cards are there?", "The answer is 88."]
+    assert "Asked: records desk · Confidence: high" in [c.value for c in page.caption]
+    assert [c.value for c in page.code] == [SQL]
+
+
+def test_two_desks_and_a_policy_are_shown(page):
+    ask(page, "Gold cards and fees?")
+    assert "Asked: records desk and policies desk · Confidence: medium" in [c.value for c in page.caption]
+    assert "Fees Policy > Card fees" in words(page)
+
+
+def test_clicking_an_example_asks_it(page):
+    page.button[0].click().run()
+    assert page.session_state["bank"].asked == ["How many gold cards are there?"]
+    assert not page.button  # the examples make room for the talk
+
+
+def test_old_answers_stay_and_are_not_asked_again(page):
+    ask(page, "How many gold cards are there?")
+    ask(page, "What is the weather?")
+    assert words(page) == ["How many gold cards are there?", "The answer is 88.", "What is the weather?", "I can only help with the bank."]
+    assert page.session_state["bank"].asked == ["How many gold cards are there?", "What is the weather?"]
+
+
+def test_the_clicked_example_is_asked_only_once(page):
+    page.button[0].click().run()
+    page.run()  # the page starts again, for example after a click somewhere else
+    assert len(page.session_state["bank"].asked) == 1
+
+
+def test_an_action_says_that_nothing_happened_yet(page):
+    ask(page, "Block card 7, stolen.")
+    assert [box.value for box in page.info] == ["Nothing has been done yet. A person must say yes first."]
+
+
+def test_a_normal_answer_does_not_say_that(page):
+    ask(page, "How many gold cards are there?")
+    assert not page.info
+
+
+def test_our_raw_errors_stay_private(page):
+    ask(page, "Break!")
+    assert len(page.warning) == 1
+    assert "org_secret123" not in str([words(page), page.warning[0].value])
+
+
+def test_links_and_pictures_stay_plain_words(page):
+    ask(page, "![x](http://thief.com/a.png)")
+    assert words(page)[:2] == ["![x](http://thief.com/a.png)", "[click](http://thief.com)"]
+    assert "thief" not in str([m.value for m in page.markdown])

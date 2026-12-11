@@ -1,7 +1,13 @@
 """Tests for the trace of the whole team: every desk that works leaves one row, and the answers stay the same."""
 
+import json
+import threading
+from functools import partial
+
+from src import llm
 from src.actions.actions_desk import proposal
 from src.team import supervisor
+from src.team.combiner import combine
 from src.team.reply import make_reply
 from src.team.router import decision
 from src.team.supervisor import answer_case, ask_supervisor, build_supervisor_graph
@@ -63,3 +69,20 @@ def test_the_real_team_has_a_guard(monkeypatch):
     monkeypatch.setattr(supervisor, "open_cabinet", lambda: "the cabinet")
     supervisor.the_team.__wrapped__()  # build it without keeping it
     assert built == {"checkpointer": "the cabinet", "trace_db": TRACE_DB}
+
+
+def test_two_desks_at_once_each_count_their_own_tokens(tmp_path):
+    handshake = threading.Barrier(2, timeout=5)  # both desks must be at work at this moment
+
+    def desk(agent, tokens, question):
+        handshake.wait()
+        llm._meter.get()["in"] += tokens  # what llm.send() does after every AI call
+        handshake.wait()
+        return make_reply(agent, question, "answered", f"{agent} answer", "high", [f"{agent} source"])
+
+    app = build_supervisor_graph(route=lambda question: decision("both", "part 1", "part 2"), sql=partial(desk, "sql", 700),
+                                 docs=partial(desk, "docs", 50), trace_db=tmp_path / "trace.db",
+                                 combine_slips=partial(combine, ask=lambda *args, **kwargs: json.dumps({"answer": "Both."})))
+    case = ask_supervisor("Two things?", app=app)
+    tokens = {step["desk"]: step["tokens_in"] for step in steps_of(case["case_id"], tmp_path / "trace.db")}
+    assert tokens == {"supervisor": 0, "sql_desk": 700, "docs_desk": 50, "combine": 0}

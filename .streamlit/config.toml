@@ -10,6 +10,9 @@ textColor = "#eef3e6"
 [server]
 address = "localhost"
 
+# Do not watch our files for changes: the watcher trips over the AI library and fills the terminal with errors
+fileWatcherType = "none"
+
 # Do not send usage statistics to Streamlit
 [browser]
 gatherUsageStats = false
