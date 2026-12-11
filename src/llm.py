@@ -12,8 +12,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 
 from dotenv import load_dotenv
-from openai import OpenAI
-
+from openai import APIConnectionError, APIStatusError, InternalServerError, OpenAI, RateLimitError
 load_dotenv()  # copies the lines of .env (our secret Groq key) into os.environ
 
 PROVIDERS = {
@@ -53,9 +52,21 @@ def token_meter():
         _meter.reset(before)  # switch it off, even after a crash
 
 
+BUSY = "The AI is busy right now (its free limit may be used up). Please try again in a few minutes."
+
+
+class AIBusy(RuntimeError):
+    """The AI cannot answer right now. Its message is safe to show to anyone."""
+
+
 def send(request, usage_log):
     """The one line to the AI: send a request, count its tokens, return the AI's message."""
-    response = get_client().chat.completions.create(model=PROVIDERS[PROVIDER]["model"], **request)
+    try:
+        response = get_client().chat.completions.create(model=PROVIDERS[PROVIDER]["model"], **request)
+    except (RateLimitError, APIConnectionError, InternalServerError) as error:  # over the limit, no internet, Groq is down
+        raise AIBusy(BUSY) from error  # our own words: Groq's words would name our account
+    except APIStatusError as error:  # anything else, for example a wrong key
+        raise RuntimeError(f"The AI refused the request (error {error.status_code}).") from error
     tokens = {"in": response.usage.prompt_tokens, "out": response.usage.completion_tokens}
     if usage_log is not None:
         usage_log.append(tokens)

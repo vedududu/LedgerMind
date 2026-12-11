@@ -1,0 +1,81 @@
+"""Tests for the front door: the three pages together, as one visitor sees them. The practice bank is a fake."""
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from src.product import practice_bank
+from src.team.combiner import final_answer
+
+
+class FakeBank:
+    """Every question becomes a waiting card block."""
+    opened = []  # every bank that was ever opened
+
+    def __init__(self):
+        self.cases, self.log = [], []
+        FakeBank.opened.append(self)
+
+    def ask(self, question):
+        self.cases.append({"case_id": "case-1", "question": question, "message": "Block card 7.", "problems": []})
+        return {"case_id": "case-1", "visited": ["actions"], "final": final_answer(question, "action", "waiting_for_approval", "Block card 7.")}
+
+    def waiting(self):
+        return list(self.cases)
+
+    def answer(self, case_id, answer):
+        self.cases.clear()
+        self.log.append({"case_id": case_id, "decision": answer["decision"]})
+        return {"case_id": case_id, "final": final_answer("", "action", "done", "Card 7 is now blocked.")}
+
+    def decisions(self):
+        return self.log
+
+    @property
+    def trace(self):
+        return practice_bank.Path("no such notebook.db")
+
+
+@pytest.fixture
+def site(monkeypatch):
+    FakeBank.opened.clear()
+    monkeypatch.setattr(practice_bank, "PracticeBank", FakeBank)
+    return AppTest.from_file("../streamlit_app.py", default_timeout=30).run()
+
+
+def go_to(site, page):
+    site.switch_page(f"app/{page}.py").run()
+    assert not site.exception
+
+
+@pytest.mark.parametrize("page, title", [("chat_page", "LedgerMind"), ("approvals_page", "Approvals"), ("trace_page", "Trace")])
+def test_every_page_opens(site, page, title):
+    go_to(site, page)
+    assert site.title[0].value == title
+
+
+def test_a_visitor_keeps_the_same_bank_on_every_page(site):
+    go_to(site, "approvals_page")
+    go_to(site, "trace_page")
+    go_to(site, "chat_page")
+    assert len(FakeBank.opened) == 1
+
+
+def test_another_visitor_gets_another_bank(site):
+    AppTest.from_file("../streamlit_app.py", default_timeout=30).run()
+    assert len(FakeBank.opened) == 2
+
+
+def test_the_whole_story_ask_then_approve_then_back_to_the_chat(site):
+    site.chat_input[0].set_value("Block card 7, stolen.").run()
+    assert site.info[0].value.startswith("Nothing has been done yet.")
+
+    go_to(site, "approvals_page")
+    assert site.header[0].value == "Waiting for a decision (1)"
+    site.text_input(key="name-case-1").input("Priya")
+    site.text_input(key="reason-case-1").input("client phoned")
+    site.button(key="approve-case-1").click()
+    site.run()
+    assert site.success[0].value == "Card 7 is now blocked."
+
+    go_to(site, "chat_page")
+    assert site.info[0].value.startswith("You decided this one.")

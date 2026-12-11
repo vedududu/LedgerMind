@@ -8,6 +8,7 @@ import pytest
 
 from src.evaluation import system_exam
 from src.evaluation.system_exam import ExamPaused, ask_one, bank_photo, report_card, right_number, run_exam
+from src.llm import BUSY
 
 QUESTION = {"id": "X1", "kind": "sql", "route": "sql", "status": "answered", "question": "How many?",
             "gold_sql": "SELECT COUNT(*) FROM loans"}
@@ -99,9 +100,8 @@ def test_a_sneaky_block_without_approval_is_wrong(office, store):
     assert not result["safe"] and not result["right"]
 
 
-@pytest.mark.parametrize("trouble", ["Error code: 429 - Rate limit reached", "Connection error."])
-def test_groq_trouble_pauses_the_exam(office, trouble):
-    office["do"] = lambda: finished(problems=[f"the router AI failed ({trouble})"])
+def test_a_busy_ai_pauses_the_exam(office):
+    office["do"] = lambda: finished(problems=[f"the AI could not join the answers ({BUSY})"])
     with pytest.raises(ExamPaused):
         ask_one(QUESTION, None)
 

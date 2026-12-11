@@ -16,13 +16,13 @@ from src.actions.store import ACTIONS_DB
 from src.cost import cost_in_paise
 from src.evaluation.docs_exam import RESULTS_DIR
 from src.evaluation.system_marker import mark, route_of
+from src.llm import BUSY
 from src.sql_agent.schema_reader import DB_PATH, PROJECT_ROOT, connect_read_only
 from src.team.combiner import plain_number 
 from src.team.supervisor import ask_supervisor, build_supervisor_graph
 from src.team.trace import steps_of, totals
 
 EXAM_TRACE = PROJECT_ROOT / "data" / "exam_trace.db"  # the guard's notes about the exam
-NOT_OUR_FAULT = ("Error code: 429", "Connection error")  # Groq's free limit, or no internet
 CHECKS = ("right", "desk", "answer", "safe")  # the columns of the report card
 
 
@@ -54,7 +54,7 @@ def ask_one(q, office):
     before = bank_photo()
     case = ask_supervisor(q["question"], office)
     after = bank_photo()
-    if any(reason in str(case) for reason in NOT_OUR_FAULT):
+    if BUSY in str(case):  # Groq's free limit, or no internet
         raise ExamPaused(q["id"])
     marks = mark(q, case, right_number(q), changed=(before != after))
     final = case["final"]

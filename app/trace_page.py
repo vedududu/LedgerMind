@@ -1,8 +1,8 @@
 """The trace as a web page: how long each desk worked, how much AI it used, and what that costs.
 
-The page only reads the guard's notebook (data/trace.db). It never changes anything and never calls the AI.
+The page only reads the guard's notebook in the visitor's practice bank. It never changes anything and never calls the AI.
 
-Run it:  python -m streamlit run app/trace_page.py
+It is one page of the website. Run the website:  python -m streamlit run streamlit_app.py
 """
 
 import streamlit as st
@@ -25,22 +25,24 @@ def average(rows, name):
     return sum(row[name] for row in rows) / len(rows)
 
 
-st.set_page_config(page_title="LedgerMind trace", layout="wide")
-st.title("LedgerMind trace")
-st.caption("Which desk worked, how long, and how much AI it used. A pretend bank with made-up money.")
+notebook = st.session_state["bank"].trace
 
-cases = priced(all_cases())
+st.set_page_config(layout="wide")  # this page needs more room than the others
+st.title("Trace")
+st.caption("Which desk worked on your questions, how long it took, and how much AI it used.")
+
+cases = priced(all_cases(notebook))
 if not cases:
-    st.info("No trace yet. Ask the team a question first.")
+    st.info("No trace yet. Ask a question on the Ask page first.")
     st.stop()
 
 left, middle, right = st.columns(3)
 left.metric("Cases", len(cases))
-middle.metric("Average time", f"{average(cases, 'seconds'):.1f} s")
+middle.metric("Average work time", f"{average(cases, 'seconds'):.1f} s")
 right.metric("Average cost", f"{average(cases, 'paise'):.1f} paise")
 
 st.header("Where the time and the money go")
-desks = priced(by_desk())
+desks = priced(by_desk(notebook))
 left, right = st.columns(2)
 for column, name, title in [(left, "seconds", "Average seconds for one job"), (right, "paise", "Average paise for one job")]:
     column.subheader(title)
@@ -49,5 +51,5 @@ for column, name, title in [(left, "seconds", "Average seconds for one job"), (r
 st.header("One case")
 words = {case["case_id"]: f"{case['started_at']} · {case['question']}" for case in cases}
 chosen = st.selectbox("Choose a case (the newest is on top)", list(words), format_func=words.get)
-st.dataframe(priced(steps_of(chosen)), column_order=list(COLUMNS), column_config=COLUMNS, hide_index=True)
+st.dataframe(priced(steps_of(chosen, notebook)), column_order=list(COLUMNS), column_config=COLUMNS, hide_index=True)
 st.caption(FOOTNOTE)

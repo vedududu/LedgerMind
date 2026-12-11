@@ -1,12 +1,15 @@
-"""Tests for the token meter. A fake Groq client: no AI is used."""
+"""Tests for the one place that talks to the AI, and its token meter. A fake Groq client: no AI is used."""
 
 from threading import Barrier, Thread
 from types import SimpleNamespace
 
+import httpx2
+import openai
 import pytest
 
 from src import llm
-from src.llm import ask_llm, ask_llm_tool, token_meter
+from src.llm import BUSY, AIBusy, ask_llm, ask_llm_tool, token_meter
+from src.team.supervisor import ask_supervisor, build_supervisor_graph
 
 
 @pytest.fixture
@@ -74,3 +77,57 @@ def test_two_people_at_the_same_time_each_have_their_own_meter(fake_ai):
     for one in people:
         one.join()
     assert counted == {"Asha": 1, "Ravi": 3}
+
+
+# ---------------- when the AI cannot answer ----------------
+
+SECRET = "org_secret123"  # Groq's own error messages name our account
+
+
+def groq_says(code, kind):
+    """One of Groq's error messages."""
+    return kind(f"Error code: {code} - in organization {SECRET}", body=None,
+                response=httpx2.Response(code, request=httpx2.Request("POST", "https://groq.test")))
+
+
+@pytest.fixture
+def broken_ai(monkeypatch):
+    """broken_ai(error): from now on, every call to the AI ends with this error."""
+    def break_it(error):
+        def create(**request):
+            raise error
+        monkeypatch.setattr(llm, "_client", SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create))))
+    return break_it
+
+
+@pytest.mark.parametrize("trouble", [
+    groq_says(429, openai.RateLimitError), groq_says(503, openai.InternalServerError),
+    openai.APIConnectionError(request=httpx2.Request("POST", "https://groq.test")),
+], ids=["over the limit", "Groq is down", "no internet"])
+def test_a_busy_ai_is_reported_in_our_own_words(broken_ai, trouble):
+    broken_ai(trouble)
+    with pytest.raises(AIBusy) as caught:
+        ask_llm("hi")
+    assert str(caught.value) == BUSY
+
+
+def test_a_wrong_key_is_not_called_busy_and_stays_private(broken_ai):
+    broken_ai(groq_says(401, openai.AuthenticationError))
+    with pytest.raises(RuntimeError) as caught:
+        ask_llm("hi")
+    assert not isinstance(caught.value, AIBusy)
+    assert "401" in str(caught.value) and SECRET not in str(caught.value)
+
+
+def test_the_tool_call_has_the_same_protection(broken_ai):
+    broken_ai(groq_says(429, openai.RateLimitError))
+    with pytest.raises(AIBusy):
+        ask_llm_tool("Block card 7", tools=[])
+
+
+def test_a_visitor_of_the_whole_office_never_sees_our_account(broken_ai):
+    broken_ai(groq_says(429, openai.RateLimitError))
+    case = ask_supervisor("Block card 7, stolen.", app=build_supervisor_graph())  # the real router, with a broken AI
+    assert (case["final"]["status"], case["final"]["answer"]) == ("error", BUSY)
+    assert case["visited"] == []  # no desk started to work on it
+    assert SECRET not in str(case)

@@ -1,6 +1,6 @@
 """Tests for the trace page. Streamlit's own AppTest runs the page without a browser, on a small made-up notebook."""
 
-from functools import partial
+from types import SimpleNamespace
 
 import pytest
 from streamlit.testing.v1 import AppTest
@@ -28,10 +28,11 @@ def notebook(tmp_path):
 @pytest.fixture
 def open_page(monkeypatch):
     def open_with(path):
-        for name in ("all_cases", "by_desk", "steps_of"):
-            monkeypatch.setattr(trace, name, partial(getattr(trace, name), trace_db=path))
+        monkeypatch.setattr(trace, "by_desk", lambda notebook: by_desk(notebook))  # a page that forgets whose notebook crashes
         monkeypatch.setattr(trace, "cost_in_paise", lambda tokens_in, tokens_out: tokens_out / 100)
-        page = AppTest.from_file("../app/trace_page.py", default_timeout=30).run()
+        page = AppTest.from_file("../app/trace_page.py", default_timeout=30)
+        page.session_state["bank"] = SimpleNamespace(trace=path)  # a fake practice bank: only its notebook matters here
+        page.run()
         assert not page.exception
         return page
     return open_with
@@ -69,7 +70,7 @@ def test_without_a_notebook_there_is_nothing_and_no_file_is_made(tmp_path):
 def test_the_page_shows_the_averages_two_charts_and_the_newest_case(notebook, open_page):
     page = open_page(notebook)
     assert [(tile.label, tile.value) for tile in page.metric] == [
-        ("Cases", "2"), ("Average time", "6.5 s"), ("Average cost", "3.5 paise")]
+        ("Cases", "2"), ("Average work time", "6.5 s"), ("Average cost", "3.5 paise")]
     assert [title.value for title in page.subheader] == ["Average seconds for one job", "Average paise for one job"]
     assert len(page.get("vega_lite_chart")) == 2
     assert page.dataframe[0].value[["desk", "seconds", "paise"]].values.tolist() == [["supervisor", 3, 2]]
@@ -84,5 +85,5 @@ def test_an_older_case_can_be_chosen(notebook, open_page):
 
 def test_an_empty_notebook_gives_a_friendly_message(tmp_path, open_page):
     page = open_page(tmp_path / "trace.db")
-    assert page.info[0].value == "No trace yet. Ask the team a question first."
+    assert page.info[0].value == "No trace yet. Ask a question on the Ask page first."
     assert not page.metric

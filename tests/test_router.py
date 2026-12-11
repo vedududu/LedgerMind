@@ -5,6 +5,7 @@ import json
 import pytest
 
 from src.evaluation.routing_exam import ROUTES as EXAM_ROUTES
+from src.llm import AIBusy
 from src.team.router import ASK_BACK, ROUTES, RULES, build_prompt, read_route, route_question
 
 Q = "How many loans are in debt, and what happens when a payment is missed?"
@@ -122,4 +123,11 @@ def test_a_crashed_ai_falls_back_to_both_desks():
     chosen = route_question(Q, ask=broken_ai)
     assert (chosen["route"], chosen["sql_question"], chosen["docs_question"]) == ("both", Q, Q)
     assert "Groq did not answer" in chosen["problems"][0]
-    
+
+
+def test_a_busy_ai_does_not_send_the_question_to_the_desks():
+    def busy_ai(*args, **kwargs):
+        raise AIBusy("busy")
+
+    with pytest.raises(AIBusy):  # a guess would be dangerous: "block card 7" is not a question for the policies desk
+        route_question(Q, ask=busy_ai)

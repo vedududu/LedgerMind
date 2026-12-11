@@ -1,7 +1,7 @@
 """The supervisor: the whole team in one LangGraph graph.
 
     START -> supervisor (the router: 1 small AI call)
-          -> a QUESTION: sql_desk, docs_desk, both at the same time, or straight to the answer
+          -> a QUESTION: sql_desk, docs_desk, both AT THE SAME TIME, or straight to the answer
              (clarify, out_of_scope)
              -> docs first: when the records part needs a rule's value, the docs desk goes first and the
                 SQL desk gets the rule it found
@@ -32,6 +32,7 @@ from langgraph.types import Command, interrupt
 from src.actions.actions_desk import proposal as make_proposal
 from src.actions.actions_desk import propose_action
 from src.actions.approval import carry_out, read_decision
+from src.llm import AIBusy
 from src.sql_agent.schema_reader import PROJECT_ROOT
 from src.team.combiner import combine, final_answer
 from src.team.docs_worker import docs_worker
@@ -193,6 +194,8 @@ def ask_supervisor(question, app=None, max_steps=MAX_STEPS):
         case = app.invoke(start, settings(case_id, max_steps))
     except GraphRecursionError:  # the emergency brake: stop, and say so honestly
         case = start | {"decision": {}, "final": final_answer(question, "", "error", TOO_MANY_STEPS)}
+    except AIBusy as busy:  # nobody could even choose a desk
+        case = start | {"decision": {}, "final": final_answer(question, "", "error", str(busy))}
     return put_away(app, case)
 
 

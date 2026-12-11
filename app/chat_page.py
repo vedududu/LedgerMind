@@ -31,7 +31,10 @@ def show_answer(case):
         return
     st.text(final["answer"])  # st.text shows the AI's words exactly as they are: no links, no pictures
     if final["status"] == WAITING:
-        st.info("Nothing has been done yet. A person must say yes first.")
+        if case["case_id"] in [waiting["case_id"] for waiting in bank.waiting()]:
+            st.info("Nothing has been done yet. A person must say yes first. That is you: open the Approvals page.")
+        else:
+            st.info("You decided this one. The Approvals page shows what happened.")
     if details(case):
         st.caption(details(case))
     if final["sources"]:

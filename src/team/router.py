@@ -16,7 +16,7 @@ Run it:  python -m src.team.router "How many loans are running in debt?"   (1 Gr
 import json
 import sys
 
-from src.llm import ask_llm
+from src.llm import AIBusy, ask_llm
 
 ROUTES = ("sql", "docs", "both", "clarify", "out_of_scope", "action")
 SAFE_ROUTE = "both"
@@ -109,7 +109,9 @@ def route_question(question, ask=ask_llm, usage_log=None):
         return decision("clarify", clarifying_question=ASK_BACK, reason="the question is empty")
     try:
         reply = ask(build_prompt(question), system=RULES, json_reply=True, usage_log=usage_log)
-    except Exception as error:  # Groq down, no key...: fall back to the safe route, never crash the team
+    except AIBusy:  # the desks need the same AI, so there is nobody to ask: the supervisor says so
+        raise
+    except Exception as error:  # an unreadable reply, no key...: fall back to the safe route, never crash the team
         return decision(SAFE_ROUTE, question, question, problems=[f"the router AI failed ({error}): asked both desks"])
     return read_route(reply, question)
 

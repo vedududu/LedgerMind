@@ -18,12 +18,15 @@ CASES = {
 
 class FakeBank:
     def __init__(self):
-        self.asked = []
+        self.asked, self.waits = [], [{"case_id": "case-1"}]
 
     def ask(self, question):
         self.asked.append(question)
         visited, final = CASES.get(question, ([], final_answer("", "out_of_scope", "cannot_answer", "I can only help with the bank.")))
         return {"case_id": "case-1", "visited": visited, "final": final}
+
+    def waiting(self):
+        return self.waits
 
 
 @pytest.fixture
@@ -82,7 +85,14 @@ def test_the_clicked_example_is_asked_only_once(page):
 
 def test_an_action_says_that_nothing_happened_yet(page):
     ask(page, "Block card 7, stolen.")
-    assert [box.value for box in page.info] == ["Nothing has been done yet. A person must say yes first."]
+    assert page.info[0].value.startswith("Nothing has been done yet.")
+
+
+def test_after_the_decision_it_no_longer_says_that(page):
+    ask(page, "Block card 7, stolen.")
+    page.session_state["bank"].waits.clear()  # the visitor decided on the Approvals page
+    page.run()
+    assert page.info[0].value.startswith("You decided this one.")
 
 
 def test_a_normal_answer_does_not_say_that(page):

@@ -1,42 +1,24 @@
-"""The approval desk as a web page: ask the team, then approve or reject the actions that wait for a person.
+"""The approvals page: say yes or no to the actions that wait for a person, and read the log of every decision.
 
-The page only shows things and passes on clicks. Every decision is made by the same code as in the terminal:
-ask_supervisor() and answer_case() in src/team/supervisor.py.
+The page only shows things and passes on clicks. The visitor's own practice bank does the work.
 
-Run it:  python -m streamlit run app/approvals_page.py
+It is one page of the website. Run the website:  python -m streamlit run streamlit_app.py
 """
 
-from contextlib import closing
-
-import pandas as pd
 import streamlit as st
 
-from src.actions.store import open_store
-from src.team.supervisor import WAITING, answer_case, ask_supervisor, waiting_cases
+from src.team.supervisor import WAITING
 
-BOXES = {"done": st.success, "answered": st.success, "rejected": st.info, WAITING: st.info}  # any other status: a warning
+BOXES = {"done": st.success, "rejected": st.info, WAITING: st.info}  # any other status: a warning
+LOG_COLUMNS = {"decided_at": "Time", "case_id": "Case", "action": "Action", "decision": "Decision",
+               "staff_name": "Staff", "staff_reason": "Reason"}
 
 
 def show(final):
-    """One answer from the team, in a coloured box."""
+    """The result of a decision, in a coloured box."""
     BOXES.get(final["status"], st.warning)(final["answer"])
     for problem in final["problems"]:
         st.warning(problem)
-
-
-def remember(final):
-    """Keep the answer and start the page again, so the lists below are up to date."""
-    st.session_state["final"] = final
-    st.rerun()
-
-
-def ask_form():
-    with st.form("ask", clear_on_submit=True):
-        question = st.text_input("Ask a question, or ask for a card block or a refund")
-        if st.form_submit_button("Send", key="send") and question.strip():
-            with st.spinner("The team is working..."):
-                final = ask_supervisor(question)["final"]
-            remember(final)
 
 
 def case_form(case):
@@ -55,31 +37,31 @@ def case_form(case):
         rejected = right.form_submit_button("Reject", key=f"reject-{case_id}", width="stretch")
     if approved or rejected:
         word = "approve" if approved else "reject"
-        remember(answer_case(case_id, {"decision": word, "staff_name": staff_name, "reason": reason})["final"])
+        answer = {"decision": word, "staff_name": staff_name, "reason": reason}
+        st.session_state["decided"] = bank.answer(case_id, answer)["final"]
+        st.rerun()  # start the page again, so the lists are up to date
 
 
-def decision_log():
-    """Every decision so far, newest first."""
-    with closing(open_store()) as store:
-        return pd.read_sql_query("SELECT decided_at AS time, case_id, action, decision, staff_name AS staff, staff_reason AS reason "
-                                 "FROM approval_log ORDER BY log_id DESC", store)
+bank = st.session_state["bank"]
 
-
-st.set_page_config(page_title="LedgerMind approvals", layout="centered")
 st.html('<style>[data-testid="stBaseButton-primaryFormSubmit"] * {color: #10130d}</style>')  # dark words on the lime button
-st.title("LedgerMind approval desk")
-st.caption("The AI proposes, the bank's rules check, and a person decides. A pretend bank with made-up money.")
+st.title("Approvals")
+st.caption("The AI proposes, the bank's rules check, and a person decides. Here, that person is you. "
+           "This bank is yours alone: nothing you do here reaches another visitor.")
 
-ask_form()
-if "final" in st.session_state:
-    show(st.session_state.pop("final"))
+if "decided" in st.session_state:
+    show(st.session_state.pop("decided"))
 
-cases = waiting_cases()
+cases = bank.waiting()
 st.header(f"Waiting for a decision ({len(cases)})")
 if not cases:
-    st.write("Nothing is waiting.")
+    st.write("Nothing is waiting. On the Ask page, try: Block card 100, the client says it was stolen.")
 for case in cases:
     case_form(case)
 
 st.header("Decision log")
-st.dataframe(decision_log(), hide_index=True)
+decisions = bank.decisions()
+if decisions:
+    st.dataframe(decisions, column_order=list(LOG_COLUMNS), column_config=LOG_COLUMNS, hide_index=True)
+else:
+    st.write("No decisions yet.")
