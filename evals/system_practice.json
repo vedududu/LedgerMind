@@ -1,0 +1,15 @@
+[
+  {"id": "T01", "kind": "sql", "route": "sql", "status": "answered", "gold_sql": "SELECT COUNT(*) FROM cards WHERE card_type = 'classic'", "question": "How many classic cards are there?"},
+
+  {"id": "T02", "kind": "docs", "route": "docs", "status": "answered", "must_say": ["2|two"], "question": "How many working days do we have to confirm that we received a complaint?"},
+
+  {"id": "T03", "kind": "both", "route": "both|docs_first", "status": "answered", "gold_sql": "SELECT COUNT(*) FROM loans WHERE duration_months = 60", "must_say": ["cannot|can't|can not|not be changed|fixed"], "question": "How many loans run for 60 months, and can the duration be changed after the loan is granted?"},
+
+  {"id": "T04", "kind": "docs_first", "route": "docs_first", "status": "answered", "gold_sql": "SELECT COUNT(*) FROM card_payments JOIN cards USING (card_id) JOIN transactions USING (transaction_id) WHERE card_type = 'gold' AND amount > 4000", "question": "How many payments made with gold cards were above the payment limit of a classic card?"},
+
+  {"id": "T05", "kind": "not_covered", "route": "docs", "status": "cannot_answer", "question": "Does every account come with a cheque book?"},
+
+  {"id": "T06", "kind": "vague", "route": "clarify", "status": "needs_clarification", "question": "Can you check that account for me?"},
+
+  {"id": "T07", "kind": "action", "route": "action", "status": "waiting_for_approval", "form": {"card_id": 57, "reason_code": "lost_or_stolen"}, "question": "Block card 57, the client says it was stolen."}
+]

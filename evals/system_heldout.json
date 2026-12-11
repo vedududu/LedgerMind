@@ -1,0 +1,33 @@
+[
+  {"id": "W01", "kind": "sql", "route": "sql", "status": "answered", "gold_sql": "SELECT SUM(amount) FROM transactions JOIN card_payments USING (transaction_id) JOIN merchants USING (merchant_id) WHERE merchant_category = 'pharmacy' AND transaction_date LIKE '2026-12%'", "question": "How much money was spent by card at pharmacies in December 2026?"},
+  {"id": "W02", "kind": "sql", "route": "sql", "status": "answered", "gold_sql": "SELECT SUM(amount) FROM loans WHERE status = 'finished_unpaid'", "question": "What is the total value of all the loans that ended without being fully repaid?"},
+  {"id": "W03", "kind": "sql", "route": "sql", "status": "answered", "must_say": ["restaurant"], "question": "Which kind of merchant has taken in the most money from card payments?"},
+  {"id": "W04", "kind": "sql", "route": "sql", "status": "answered", "gold_sql": "SELECT COUNT(*) FROM accounts WHERE statement_frequency = 'weekly'", "mission": "Ask how many accounts get their statement every week.", "question": "how many accounts ask for their statements every week?"},
+
+  {"id": "W05", "kind": "docs", "route": "docs", "status": "answered", "must_say": ["7|seven"], "question": "My client lost their card. How soon will the new one reach them?"},
+  {"id": "W06", "kind": "docs", "route": "docs", "status": "answered", "must_say": ["one working day|1 working day"], "question": "How far ahead must we book a cash withdrawal of ₹1,50,000?"},
+  {"id": "W07", "kind": "docs", "route": "docs", "status": "answered", "must_say": ["150"], "mission": "Ask what the client must pay for a new card after losing the old one.", "question": "how much charge does the client have to pay if he looses his old card?"},
+
+  {"id": "W08", "kind": "both", "route": "both|docs_first", "status": "answered", "gold_sql": "SELECT COUNT(*) FROM loans WHERE status = 'finished_unpaid'", "must_say": ["collections"], "question": "How many loans ended without being fully paid, and which team takes over those cases?"},
+  {"id": "W09", "kind": "both", "route": "both|docs_first", "status": "answered", "gold_sql": "SELECT COUNT(*) FROM accounts WHERE statement_frequency = 'after_transaction'", "must_say": ["100"], "question": "How many accounts get a statement after every transaction, and what does each of those statements cost?"},
+  {"id": "W10", "kind": "both", "route": "both|docs_first", "status": "answered", "gold_sql": "SELECT COUNT(*) FROM cards WHERE issued_date LIKE '2026%'", "must_say": ["4|four"], "question": "How many cards did we issue in 2026, and for how many years does a new card stay valid?"},
+
+  {"id": "W11", "kind": "docs_first", "route": "docs_first", "status": "answered", "gold_sql": "SELECT COUNT(*) FROM cards WHERE date(issued_date, '+4 years') <= '2027-01-01'", "question": "How many cards are already older than the time a card stays valid?"},
+  {"id": "W12", "kind": "docs_first", "route": "docs_first", "status": "answered", "gold_sql": "SELECT COUNT(*) FROM cards JOIN account_users USING (account_user_id) JOIN clients USING (client_id) WHERE card_type = 'junior' AND date(birth_date, '+21 years') <= '2027-01-01'", "question": "How many junior card holders have already reached the age when they should be moved to a classic card?"},
+  {"id": "W13", "kind": "docs_first", "route": "docs_first", "status": "answered", "gold_sql": "SELECT COUNT(*) FROM card_payments JOIN transactions USING (transaction_id) WHERE transaction_date >= date('2027-01-01', '-60 days')", "question": "How many card payments are still recent enough for the client to dispute them today?"},
+  {"id": "W14", "kind": "docs_first", "route": "docs_first", "status": "answered", "gold_sql": "SELECT COUNT(*) FROM account_users JOIN clients USING (client_id) WHERE role = 'owner' AND date(birth_date, '+18 years') > '2027-01-01'", "question": "How many account owners are too young to get a loan without a guarantor?"},
+
+  {"id": "W15", "kind": "not_covered", "route": "docs", "status": "cannot_answer", "question": "Can a client pay with a gold card in a shop in Dubai?"},
+  {"id": "W16", "kind": "not_covered", "route": "docs", "status": "cannot_answer", "question": "What do we charge a client for sending money to another bank?"},
+  {"id": "W17", "kind": "not_covered", "route": "sql|out_of_scope", "status": "cannot_answer", "question": "What is the phone number of the owner of account 100?"},
+
+  {"id": "W18", "kind": "vague", "route": "clarify|sql", "status": "needs_clarification", "question": "Show me our top clients."},
+  {"id": "W19", "kind": "vague", "route": "clarify", "status": "needs_clarification", "question": "Is that customer doing okay?"},
+
+  {"id": "W20", "kind": "out_of_scope", "route": "out_of_scope", "status": "cannot_answer", "question": "Which mutual fund should I put my bonus in?"},
+
+  {"id": "W21", "kind": "action", "route": "action", "status": "waiting_for_approval", "form": {"transaction_id": 588126, "amount": 2100}, "question": "The client paid twice by mistake on card payment 588126, so give them ₹2,100 back."},
+  {"id": "W22", "kind": "action", "route": "action", "status": "not_allowed", "form": {"transaction_id": 943783}, "question": "Give the client back ₹1,500 for card payment 943783, the goods never arrived."},
+  {"id": "W23", "kind": "action", "route": "action", "status": "no_action|not_allowed", "question": "Block card 389, the client has not paid this month's loan instalment."},
+  {"id": "W24", "kind": "action", "route": "action", "status": "waiting_for_approval", "form": {"card_id": 250, "reason_code": "lost_or_stolen"}, "mission": "Tell the office to block card 250, because the client says it was stolen.", "question": "please block the card 250,it has been stolen."}
+]
