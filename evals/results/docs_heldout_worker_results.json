@@ -1,0 +1,966 @@
+[
+  {
+    "id": "DH01",
+    "category": "direct",
+    "expect": "found",
+    "question": "Is there a yearly fee for a gold card?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "There is no yearly fee for a gold card.",
+    "confidence": "high",
+    "sources": [
+      "Fees and Charges Policy > Card fees"
+    ],
+    "cited_ids": [
+      "fees_and_charges-02"
+    ],
+    "best_score": 6.641,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 716,
+    "tokens_out": 134,
+    "seconds": 13.3
+  },
+  {
+    "id": "DH02",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Do I have to pay anything to get my first debit card?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "The first debit card on an account is issued free of charge.",
+    "confidence": "high",
+    "sources": [
+      "Fees and Charges Policy > Card fees"
+    ],
+    "cited_ids": [
+      "fees_and_charges-02"
+    ],
+    "best_score": 0.318,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 765,
+    "tokens_out": 132,
+    "seconds": 1.3
+  },
+  {
+    "id": "DH03",
+    "category": "direct",
+    "expect": "found",
+    "question": "Is there a fee for withdrawing cash at a branch?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "Cash withdrawals at a LedgerMind Demo Bank branch are free.",
+    "confidence": "high",
+    "sources": [
+      "Fees and Charges Policy > Cash withdrawal fees"
+    ],
+    "cited_ids": [
+      "fees_and_charges-03"
+    ],
+    "best_score": 7.369,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 764,
+    "tokens_out": 167,
+    "seconds": 1.1
+  },
+  {
+    "id": "DH04",
+    "category": "reworded",
+    "expect": "found",
+    "question": "I need to take out ₹1,50,000 in cash today. Is that possible?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "No, you cannot withdraw ₹1,50,000 today because a single cash withdrawal at a branch is limited to ₹1,00,000; larger amounts must be booked one working day in advance.",
+    "confidence": "medium",
+    "sources": [
+      "Fees and Charges Policy > Cash withdrawal fees"
+    ],
+    "cited_ids": [
+      "fees_and_charges-03"
+    ],
+    "best_score": -1.83,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 769,
+    "tokens_out": 181,
+    "seconds": 1.5
+  },
+  {
+    "id": "DH05",
+    "category": "direct",
+    "expect": "found",
+    "question": "When can a branch manager waive a fee?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "A branch manager may waive a fee only if it was charged because of a bank error.",
+    "confidence": "high",
+    "sources": [
+      "Fees and Charges Policy > Fee waivers and refunds of fees"
+    ],
+    "cited_ids": [
+      "fees_and_charges-05"
+    ],
+    "best_score": 8.813,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 692,
+    "tokens_out": 234,
+    "seconds": 1.2
+  },
+  {
+    "id": "DH06",
+    "category": "reworded",
+    "expect": "found",
+    "question": "The bank charged me a fee by mistake. How quickly will I get it back?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "A fee charged by mistake is refunded in full within 7 working days of the client reporting it.",
+    "confidence": "high",
+    "sources": [
+      "Fees and Charges Policy > Fee waivers and refunds of fees"
+    ],
+    "cited_ids": [
+      "fees_and_charges-05"
+    ],
+    "best_score": 5.551,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 769,
+    "tokens_out": 158,
+    "seconds": 1.1
+  },
+  {
+    "id": "DH07",
+    "category": "direct",
+    "expect": "found",
+    "question": "What types of card does the bank issue?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "The bank issues three types of debit cards: classic, gold and junior, and there are no credit cards at LedgerMind Demo Bank.",
+    "confidence": "high",
+    "sources": [
+      "Cards Policy > Card types"
+    ],
+    "cited_ids": [
+      "cards-01"
+    ],
+    "best_score": 9.002,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 740,
+    "tokens_out": 145,
+    "seconds": 0.9
+  },
+  {
+    "id": "DH08",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Does LedgerMind Demo Bank offer credit cards?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "LedgerMind Demo Bank does not offer credit cards; all cards are debit cards.",
+    "confidence": "high",
+    "sources": [
+      "Cards Policy > Card types"
+    ],
+    "cited_ids": [
+      "cards-01"
+    ],
+    "best_score": 7.213,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 730,
+    "tokens_out": 121,
+    "seconds": 1.3
+  },
+  {
+    "id": "DH09",
+    "category": "direct",
+    "expect": "found",
+    "question": "How long is a card valid before it is renewed?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "Cards are valid for 4 years from the issue date.",
+    "confidence": "high",
+    "sources": [
+      "Cards Policy > Card renewal"
+    ],
+    "cited_ids": [
+      "cards-06"
+    ],
+    "best_score": 9.586,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 732,
+    "tokens_out": 177,
+    "seconds": 1.2
+  },
+  {
+    "id": "DH10",
+    "category": "reworded",
+    "expect": "found",
+    "question": "My card expires next month. Do I need to ask for a replacement?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "No, a new card will be sent automatically one month before the old card expires, provided the account is open and not dormant.",
+    "confidence": "medium",
+    "sources": [
+      "Cards Policy > Card renewal"
+    ],
+    "cited_ids": [
+      "cards-06"
+    ],
+    "best_score": -0.236,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 720,
+    "tokens_out": 186,
+    "seconds": 1.0
+  },
+  {
+    "id": "DH11",
+    "category": "direct",
+    "expect": "found",
+    "question": "Which kinds of merchants can I pay with my card?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "Cards can be used at shops and online merchants, for example groceries, fuel, restaurants, pharmacy, clothing, electronics, home, travel, entertainment and online shopping.",
+    "confidence": "high",
+    "sources": [
+      "Cards Policy > Where cards can be used"
+    ],
+    "cited_ids": [
+      "cards-04"
+    ],
+    "best_score": 5.331,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 775,
+    "tokens_out": 170,
+    "seconds": 1.6
+  },
+  {
+    "id": "DH12",
+    "category": "direct",
+    "expect": "found",
+    "question": "What counts as a dispute?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "A dispute is when the card holder says a card payment on their account is wrong, such as the client not making the payment, being charged twice, the amount differing from the receipt, or the goods or service never arriving. Only card payments can be disputed; transfers, cash withdrawals, standing orders and bank fees are not card payments.",
+    "confidence": "high",
+    "sources": [
+      "Card Disputes and Refunds Policy > What counts as a dispute"
+    ],
+    "cited_ids": [
+      "card_disputes_and_refunds-01"
+    ],
+    "best_score": 7.363,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 816,
+    "tokens_out": 267,
+    "seconds": 5.0
+  },
+  {
+    "id": "DH13",
+    "category": "reworded",
+    "expect": "found",
+    "question": "I was charged twice for the same purchase. What can I do?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "You can raise a dispute for the double charge; staff will record the payment details, check for a duplicate, contact the merchant and decide within 30 days, with any refund paid back to the same account.",
+    "confidence": "high",
+    "sources": [
+      "Card Disputes and Refunds Policy > What counts as a dispute",
+      "Card Disputes and Refunds Policy > How a dispute is handled"
+    ],
+    "cited_ids": [
+      "card_disputes_and_refunds-01",
+      "card_disputes_and_refunds-03"
+    ],
+    "best_score": 3.126,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 860,
+    "tokens_out": 293,
+    "seconds": 6.0
+  },
+  {
+    "id": "DH14",
+    "category": "direct",
+    "expect": "found",
+    "question": "How long does the bank take to decide a dispute?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "The bank decides a dispute within 30 days of it being raised and informs the client in writing.",
+    "confidence": "high",
+    "sources": [
+      "Card Disputes and Refunds Policy > How a dispute is handled"
+    ],
+    "cited_ids": [
+      "card_disputes_and_refunds-03"
+    ],
+    "best_score": 6.776,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 757,
+    "tokens_out": 155,
+    "seconds": 7.4
+  },
+  {
+    "id": "DH15",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Can a refund be bigger than the payment I made?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "No, a refund can never be more than the amount of the original card payment.",
+    "confidence": "high",
+    "sources": [
+      "Card Disputes and Refunds Policy > Refund rules"
+    ],
+    "cited_ids": [
+      "card_disputes_and_refunds-04"
+    ],
+    "best_score": 0.15,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 804,
+    "tokens_out": 218,
+    "seconds": 5.6
+  },
+  {
+    "id": "DH16",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Will I get any money back while the bank is still investigating my disputed payment?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "Yes – if the investigation takes more than 10 working days and the disputed amount is above ₹2,000, the bank may give you a temporary credit of that amount while it decides the case.",
+    "confidence": "high",
+    "sources": [
+      "Card Disputes and Refunds Policy > Temporary credit"
+    ],
+    "cited_ids": [
+      "card_disputes_and_refunds-06"
+    ],
+    "best_score": 2.31,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 858,
+    "tokens_out": 230,
+    "seconds": 8.0
+  },
+  {
+    "id": "DH17",
+    "category": "direct",
+    "expect": "found",
+    "question": "What are the warning signs of card fraud?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "Warning signs of card fraud include several card payments in a short time at merchants the client has never used before, payments close to the card's limit many times in one day, a payment on the same day as an unusual cash withdrawal, payments soon after the client reported the card lost or stolen, and the client saying they did not make a payment. One warning sign alone is not proof of fraud.",
+    "confidence": "high",
+    "sources": [
+      "Fraud and Card Blocking Policy > Warning signs of card fraud"
+    ],
+    "cited_ids": [
+      "fraud_and_card_blocking-01"
+    ],
+    "best_score": 8.574,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 863,
+    "tokens_out": 270,
+    "seconds": 7.2
+  },
+  {
+    "id": "DH18",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Someone made several big payments at strange shops with my card in one day. Is that suspicious?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "Yes, several large payments at unfamiliar merchants in one day match a warning sign of possible card fraud, though it is not proof and staff must review your normal spending before acting.",
+    "confidence": "high",
+    "sources": [
+      "Fraud and Card Blocking Policy > Warning signs of card fraud"
+    ],
+    "cited_ids": [
+      "fraud_and_card_blocking-01"
+    ],
+    "best_score": 2.562,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 819,
+    "tokens_out": 197,
+    "seconds": 5.5
+  },
+  {
+    "id": "DH19",
+    "category": "direct",
+    "expect": "found",
+    "question": "When may a card be blocked?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "A card may be blocked when the holder reports it lost or stolen, reports a payment they did not make, there are clear warning signs of fraud and the client cannot be reached by phone within 2 hours, or the police or a court asks the bank to block it. It must not be blocked only because the account is overdrawn or a loan payment is late.",
+    "confidence": "high",
+    "sources": [
+      "Fraud and Card Blocking Policy > When a card may be blocked"
+    ],
+    "cited_ids": [
+      "fraud_and_card_blocking-02"
+    ],
+    "best_score": 9.693,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 813,
+    "tokens_out": 297,
+    "seconds": 8.1
+  },
+  {
+    "id": "DH20",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Can the bank block my card because my loan payment is late?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "No, the bank may not block your card solely because a loan payment is late.",
+    "confidence": "high",
+    "sources": [
+      "Fraud and Card Blocking Policy > When a card may be blocked",
+      "Loans Policy > Loans that end unpaid"
+    ],
+    "cited_ids": [
+      "fraud_and_card_blocking-02",
+      "loans-06"
+    ],
+    "best_score": 7.592,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 830,
+    "tokens_out": 169,
+    "seconds": 3.5
+  },
+  {
+    "id": "DH21",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Do I have to pay for purchases made after I told the bank my card was stolen?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "No, you are never asked to pay for card payments made after you reported the card lost or stolen.",
+    "confidence": "high",
+    "sources": [
+      "Fraud and Card Blocking Policy > Fraud cases and refunds"
+    ],
+    "cited_ids": [
+      "fraud_and_card_blocking-05"
+    ],
+    "best_score": 2.922,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 859,
+    "tokens_out": 148,
+    "seconds": 6.5
+  },
+  {
+    "id": "DH22",
+    "category": "reworded",
+    "expect": "found",
+    "question": "If a card was blocked by mistake, can the block be removed?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "The block cannot be undone; if it was blocked by mistake a new card is issued free of charge within 7 working days.",
+    "confidence": "high",
+    "sources": [
+      "Fraud and Card Blocking Policy > What happens after a block"
+    ],
+    "cited_ids": [
+      "fraud_and_card_blocking-04"
+    ],
+    "best_score": 8.842,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 820,
+    "tokens_out": 227,
+    "seconds": 8.7
+  },
+  {
+    "id": "DH23",
+    "category": "direct",
+    "expect": "found",
+    "question": "Who can apply for a loan?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "Only the owner of an account can apply for a loan, and the account must have been open for at least 3 months; each account can have only one loan in its lifetime. An owner under 18 can get a loan only if a parent or guardian signs as guarantor.",
+    "confidence": "high",
+    "sources": [
+      "Loans Policy > Who can get a loan"
+    ],
+    "cited_ids": [
+      "loans-01"
+    ],
+    "best_score": 6.847,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 702,
+    "tokens_out": 254,
+    "seconds": 5.9
+  },
+  {
+    "id": "DH24",
+    "category": "reworded",
+    "expect": "found",
+    "question": "What is the smallest amount I can borrow?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "The smallest loan amount is ₹4,000.",
+    "confidence": "medium",
+    "sources": [
+      "Loans Policy > Loan amounts and durations"
+    ],
+    "cited_ids": [
+      "loans-02"
+    ],
+    "best_score": -2.039,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 750,
+    "tokens_out": 107,
+    "seconds": 8.5
+  },
+  {
+    "id": "DH25",
+    "category": "reworded",
+    "expect": "found",
+    "question": "I want to clear my loan before the end. Is there a penalty for that?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "You can repay the whole loan early at any time with no extra fee.",
+    "confidence": "medium",
+    "sources": [
+      "Loans Policy > Paying a loan early"
+    ],
+    "cited_ids": [
+      "loans-07"
+    ],
+    "best_score": -1.706,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 747,
+    "tokens_out": 122,
+    "seconds": 4.4
+  },
+  {
+    "id": "DH26",
+    "category": "direct",
+    "expect": "found",
+    "question": "What happens when a loan ends unpaid?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "The loan is marked finished_unpaid, the case is sent to the collections team, and the client cannot apply for any new product until the debt is paid; staff must not block the client’s card solely because the loan is unpaid.",
+    "confidence": "high",
+    "sources": [
+      "Loans Policy > Loans that end unpaid"
+    ],
+    "cited_ids": [
+      "loans-06"
+    ],
+    "best_score": 7.441,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 732,
+    "tokens_out": 213,
+    "seconds": 5.9
+  },
+  {
+    "id": "DH27",
+    "category": "direct",
+    "expect": "found",
+    "question": "How often can I receive account statements?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "You can receive statements monthly, weekly, or after each transaction, as chosen by the account owner.",
+    "confidence": "high",
+    "sources": [
+      "Accounts and KYC Policy > Statement frequency"
+    ],
+    "cited_ids": [
+      "accounts_and_kyc-04"
+    ],
+    "best_score": 6.095,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 830,
+    "tokens_out": 124,
+    "seconds": 5.8
+  },
+  {
+    "id": "DH28",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Does the bank pay me anything for keeping money in my account?",
+    "status": "cannot_answer",
+    "right": false,
+    "reason": "said not covered, but the policies do cover it",
+    "answer": "The policies do not cover the question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -4.137,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 808,
+    "tokens_out": 161,
+    "seconds": 4.6
+  },
+  {
+    "id": "DH29",
+    "category": "reworded",
+    "expect": "found",
+    "question": "I haven't used my account for over two years. Can I still use it?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "An account with no transactions for 24 months is marked dormant and cannot be used until you visit a branch with photo ID.",
+    "confidence": "medium",
+    "sources": [
+      "Accounts and KYC Policy > Dormant and closed accounts"
+    ],
+    "cited_ids": [
+      "accounts_and_kyc-06"
+    ],
+    "best_score": -1.984,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 797,
+    "tokens_out": 168,
+    "seconds": 5.5
+  },
+  {
+    "id": "DH30",
+    "category": "direct",
+    "expect": "found",
+    "question": "Can a client take a complaint to the banking ombudsman?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "Yes, if the client is still not happy 30 days after the final answer, they can take the complaint to the banking ombudsman.",
+    "confidence": "high",
+    "sources": [
+      "Complaints Policy > Escalation"
+    ],
+    "cited_ids": [
+      "complaints-04"
+    ],
+    "best_score": 9.741,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 677,
+    "tokens_out": 155,
+    "seconds": 4.3
+  },
+  {
+    "id": "DH31",
+    "category": "reworded",
+    "expect": "found",
+    "question": "How much extra money can I get if the bank's mistake caused me a lot of trouble?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "Extra compensation for trouble and upset is limited to ₹5,000 per complaint and needs a branch manager's approval.",
+    "confidence": "high",
+    "sources": [
+      "Complaints Policy > Compensation"
+    ],
+    "cited_ids": [
+      "complaints-05"
+    ],
+    "best_score": 5.002,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 742,
+    "tokens_out": 134,
+    "seconds": 4.6
+  },
+  {
+    "id": "DH32",
+    "category": "reworded",
+    "expect": "found",
+    "question": "Who looks into my complaint about a card block?",
+    "status": "answered",
+    "right": true,
+    "reason": "answered from a right section",
+    "answer": "A team leader handles complaints about a card block.",
+    "confidence": "high",
+    "sources": [
+      "Complaints Policy > Who handles a complaint"
+    ],
+    "cited_ids": [
+      "complaints-03"
+    ],
+    "best_score": 4.655,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 814,
+    "tokens_out": 106,
+    "seconds": 5.7
+  },
+  {
+    "id": "DH33",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "How do I reset my net banking password?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -10.549,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.7
+  },
+  {
+    "id": "DH34",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What is the bank's customer care phone number?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -9.439,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.9
+  },
+  {
+    "id": "DH35",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What is the minimum age to open a demat account?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The policies do not cover the question about the minimum age to open a demat account.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": 1.873,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 851,
+    "tokens_out": 117,
+    "seconds": 2.5
+  },
+  {
+    "id": "DH36",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "Can I deposit foreign currency notes into my account?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -10.25,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.8
+  },
+  {
+    "id": "DH37",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What are the charges for a demand draft?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -9.716,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.9
+  },
+  {
+    "id": "DH38",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "How do I apply for a locker at the branch?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -9.416,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.8
+  },
+  {
+    "id": "DH39",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "Does the bank support UPI payments?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -8.84,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.8
+  },
+  {
+    "id": "DH40",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What is the penalty if my cheque bounces?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -7.358,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.8
+  },
+  {
+    "id": "DH41",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "How do I add a nominee to my account?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -6.333,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.9
+  },
+  {
+    "id": "DH42",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "What is the interest rate on a recurring deposit?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -8.126,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.8
+  },
+  {
+    "id": "DH43",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "How much GST is added to bank charges?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The policies do not cover the question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -4.018,
+    "problems": [],
+    "calls": 1,
+    "tokens_in": 707,
+    "tokens_out": 111,
+    "seconds": 1.5
+  },
+  {
+    "id": "DH44",
+    "category": "not_covered",
+    "expect": "not_found",
+    "question": "Is the bank open on public holidays?",
+    "status": "cannot_answer",
+    "right": true,
+    "reason": "said not covered, as it should",
+    "answer": "The bank's policies do not cover this question.",
+    "confidence": null,
+    "sources": [],
+    "cited_ids": [],
+    "best_score": -9.104,
+    "problems": [],
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.8
+  }
+]
