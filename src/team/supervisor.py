@@ -38,6 +38,7 @@ from src.team.docs_worker import docs_worker
 from src.team.reply import Reply
 from src.team.router import route_question
 from src.team.sql_worker import sql_worker
+from src.team.trace import TRACE_DB, watched
 
 MAX_STEPS = 6  # the longest real run visits 4 nodes (supervisor, sql_desk, docs_desk, combine) and needs a limit of 5
 TOO_MANY_STEPS = "The team took too many steps on this question and was stopped. Please ask a person."
@@ -98,8 +99,8 @@ def sql_question_for(state: SupervisorCase) -> str:
 
 
 def build_supervisor_graph(route=route_question, sql=sql_worker, docs=docs_worker, combine_slips=combine,
-                           propose=propose_action, act=carry_out, checkpointer=None):
-    """Wire the whole team. Every part can be swapped for a fake in tests."""
+                           propose=propose_action, act=carry_out, checkpointer=None, trace_db=None):
+    """Wire the whole team. Every part can be swapped for a fake in tests. With a trace_db, a guard notes what each desk did."""
 
     def supervisor(state: SupervisorCase) -> dict:
         return {"decision": route(state["question"])}
@@ -138,13 +139,10 @@ def build_supervisor_graph(route=route_question, sql=sql_worker, docs=docs_worke
                                       problems=state["proposal"]["problems"])}
 
     graph = StateGraph(SupervisorCase)
-    graph.add_node("supervisor", supervisor)
-    graph.add_node("sql_desk", sql_desk)
-    graph.add_node("docs_desk", docs_desk)
-    graph.add_node("combine", combine_desk)
-    graph.add_node("actions_desk", actions_desk)
-    graph.add_node("approval", approval)
-    graph.add_node("carry_out", carry_out_desk)
+    desks = {"supervisor": supervisor, "sql_desk": sql_desk, "docs_desk": docs_desk, "combine": combine_desk,
+             "actions_desk": actions_desk, "approval": approval, "carry_out": carry_out_desk}
+    for name, work in desks.items():
+        graph.add_node(name, watched(name, work, trace_db) if trace_db else work)
     graph.add_edge(START, "supervisor")
     graph.add_conditional_edges("supervisor", first_desk, ["sql_desk", "docs_desk", "actions_desk", "combine"])
     graph.add_conditional_edges("sql_desk", next_desk, ["docs_desk", "combine"])
@@ -163,9 +161,8 @@ def open_cabinet(path=CASES_DB):
 
 @lru_cache
 def the_team():
-    """The real team, built once, with the cabinet in data/cases.db."""
-    return build_supervisor_graph(checkpointer=open_cabinet())
-
+    """The real team, built once, with the cabinet in data/cases.db and the trace in data/trace.db."""
+    return build_supervisor_graph(checkpointer=open_cabinet(), trace_db=TRACE_DB)
 
 def settings(case_id, max_steps=MAX_STEPS):
     """LangGraph's run settings: which case this is, and the emergency brake."""

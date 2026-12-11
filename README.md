@@ -15,7 +15,8 @@ It can also prepare a card block or a refund, but **nothing happens until a pers
 > right worker (or both, in the right order) and joins their slips into one answer (see
 > [The supervisor](#the-supervisor-part-b-phase-3)). It can now also propose **actions** (block a card, refund a disputed
 > payment) that wait for a person's approval (see [Actions with human approval](#actions-with-human-approval-part-b-phase-4)).
-> A trace and cost screen is next.
+> Every step of every case is now **traced**: which worker, how long, how many tokens and what it costs (see
+> [Trace and cost](#trace-and-cost-part-b-phase-5)). The evaluation of the whole system is next.
 
 ## Results: SQL agent (held-out exam)
 
@@ -305,6 +306,38 @@ before the router knew about actions and is saved for the whole-system evaluatio
 table; all tests were green because they use fake workers. (2) On the web page, the waiting cases swapped places after an
 unclear answer, so a second click could approve the wrong case. Both are fixed and now have tests.
 
+## Trace and cost (Part B, phase 5)
+
+Every step of a case leaves one row in `data/trace.db`: which worker, how long it took, how many AI calls and tokens
+it used, and what happened. `python -m src.team.trace` prints the newest case:
+
+```
+case-14d195a1: Who must approve a refund, and how many cards were issued in 2025?
+
+desk             seconds  AI calls  tokens in  tokens out  paise   what happened
+1. supervisor        1.1         1        845         165    3.7   route: both
+2. sql_desk         10.1         2      2,299         393    9.7   answered (high): The answer is 242 (cards issued 2025).
+3. docs_desk        14.6         1        826         126    3.4   answered (high): A human member of staff must approve…
+4. combine           0.7         1        290         159    1.9   answered: A human member of staff must approve…
+TOTAL               26.6         5      4,260         843   18.6
+```
+
+- **A wrapper around every graph node** ([src/team/trace.py](src/team/trace.py)): the workers' own code is unchanged.
+  **Tracing never breaks an answer:** if a row cannot be written, a warning is printed and the case goes on. A worker's
+  own error, and LangGraph's pause for approval, are noted and then passed on untouched. A paused case keeps its id, so
+  a request on Monday and its approval on Tuesday are one story.
+- **One token meter** ([src/llm.py](src/llm.py)): all AI calls go through one function, so one meter counts them all. It
+  lives in a `ContextVar`, so two people asking at the same time do not mix their counts (tested with two threads).
+- **Cost** ([src/cost.py](src/cost.py)): tokens × Groq's list price ($0.33 in, $0.71 out per million tokens, checked on
+  10 December 2026), shown in paise. The project runs on the free plan, so the real bill is 0.
+- **A web page** ([app/trace_page.py](app/trace_page.py)): averages, time and cost for each worker, and every case step
+  by step. It only reads.
+
+**What the trace showed:** most of those 26 seconds are a **cold start**, not the AI. Asked several questions in one
+running program, the documents worker took 22.3 s for the first (it loads its search models) and 1.0 s for the second;
+the SQL worker 10.8 s (about 7 s of it reading the database once, to learn what is in the tables) and then 1.3 s. So the
+way to make it fast is to keep the program running, not to change the AI.
+
 ## How it works (the SQL agent)
 
 ```mermaid
@@ -366,7 +399,7 @@ Then:
 
 ```powershell
 python -m src.sql_agent.agent "Which 3 districts have the most clients?"   # ask one question
-python -m pytest -q tests                                                  # 442 tests, no AI or internet needed
+python -m pytest -q tests                                                  # 486 tests, no AI or internet needed
 python -m src.evaluation.run_exam evals/practice.json run1                 # sit an exam (uses the AI)
 python -m src.evaluation.report evals/results/practice_run1.json           # its report card
 ```
@@ -404,6 +437,13 @@ python -m scripts.staff_desk waiting                                            
 python -m scripts.staff_desk answer case-1a2b3c4d                               # approve or reject it (use your case id)
 python -m scripts.staff_desk log                                                # every decision so far
 python -m streamlit run app/approvals_page.py                                   # the same as a web page
+```
+
+Trace and cost (no AI; ask the team a question first):
+
+```powershell
+python -m src.team.trace                         # the newest case: time, tokens and cost of each step
+python -m streamlit run app/trace_page.py        # the same as a web page, for all cases
 ```
 
 LangGraph toy graphs (no API key, no models):
@@ -490,6 +530,11 @@ The AI model is `openai/gpt-oss-120b` on Groq, called through the `openai` Pytho
   main database does not know about it, so the SQL agent cannot answer "How many cards are blocked?".
 - **Actions: only the practice set has been run.** 18/18 routing was measured on questions written by the same person
   who wrote the router's prompt. The honest number is the 20-question held-out set.
+- **The trace's seconds include waiting.** When Groq's free tier makes the program wait, that time is counted for the
+  worker that was waiting. The cost is approximate: it uses a rounded exchange rate and ignores Groq's discount for
+  repeated input.
+- **The trace holds people's questions as plain text** and is never cleaned up. Fine on one computer; a real bank needs
+  rules for who may read it and for how long.
 - **Policy exceptions are left to people.** The policy allows a late dispute after a hospital stay or in a fraud case;
   the assistant always refuses those and says that staff decide.
 - **Single-worker answers are terse.** When only one worker answers, its slip is passed on without an AI call, so a
@@ -522,15 +567,16 @@ The AI model is `openai/gpt-oss-120b` on Groq, called through the `openai` Pytho
 
 ```
 data/policies/      the bank's 7 policy documents (markdown)
-app/                the approval web page (Streamlit)
+app/                the approval web page and the trace web page (Streamlit)
 scripts/            download, database build, synthetic merchants, small try-out scripts, the staff desk
-src/llm.py          one place that talks to the AI provider
+src/llm.py          one place that talks to the AI provider, with the token meter
+src/cost.py         the price list: tokens to paise
 src/sql_agent/      schema reader, SQL writer, guardrails, runner, checks, reviewer, agent
 src/docs_agent/     chunker, embedder, search index (ChromaDB + BM25), hybrid search + reranker + gate, answer writer
 src/actions/        the action store, the policy rules, the actions desk (tool calling), the approval step
-src/team/           the reply slip, the two workers, the team graph, the router, the combiner, the supervisor
+src/team/           the reply slip, the two workers, the team graph, the router, the combiner, the supervisor, the trace
 src/evaluation/     question loaders, grader, exam runners, report cards (SQL agent, policy search, documents worker, routing)
 src/learn/          LangGraph toy graphs (learning the building blocks; not used by the app)
 evals/              practice + held-out questions (SQL, policy search, routing), results, tuning log
-tests/              442 pytest tests (fake AI and fake models, tiny test databases)
+tests/              486 pytest tests (fake AI and fake models, tiny test databases)
 ```
