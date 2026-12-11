@@ -23,3 +23,5 @@ data/*.db-*
 # Policy search index: rebuilt from data/policies with  python -m src.docs_agent.index
 data/chroma/
 
+# MCP practice
+learn/

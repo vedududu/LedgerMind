@@ -26,3 +26,6 @@ streamlit==1.68.0              # turns a Python file into a web page (the approv
 # The API
 fastapi==0.167.0               # turns Python functions into an API
 uvicorn==0.55.0                # the server that runs the API
+
+# The MCP server
+mcp==2.3.0                     # lets AI assistants use our desks as tools
