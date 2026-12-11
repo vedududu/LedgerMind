@@ -1,6 +1,9 @@
 """Tests for the chat page. Streamlit's own AppTest runs it without a browser; the practice bank is a fake."""
 
+import datetime
+
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from src.team.combiner import final_answer
@@ -29,11 +32,16 @@ class FakeBank:
         return self.waits
 
 
-@pytest.fixture
-def page():
+def new_visitor():
     app = AppTest.from_file("../app/chat_page.py", default_timeout=30)
     app.session_state["bank"] = FakeBank()
     return app.run()
+
+
+@pytest.fixture
+def page():
+    st.cache_resource.clear()  # a new day: nobody has asked anything yet
+    return new_visitor()
 
 
 def ask(page, question):
@@ -110,3 +118,42 @@ def test_links_and_pictures_stay_plain_words(page):
     ask(page, "![x](http://thief.com/a.png)")
     assert words(page)[:2] == ["![x](http://thief.com/a.png)", "[click](http://thief.com)"]
     assert "thief" not in str([m.value for m in page.markdown])
+
+
+def test_one_visitor_may_ask_only_so_many_questions(page):
+    for number in range(11):
+        ask(page, f"Question {number}")
+    assert page.session_state["bank"].asked == [f"Question {number}" for number in range(10)]
+    assert "the limit for one visit" in page.warning[0].value
+    assert "Question 0" in words(page)  # the old answers stay on the page
+
+
+def test_all_visitors_together_may_ask_only_so_many_questions_a_day(page):
+    for visitor in range(4):
+        app = new_visitor()
+        for number in range(10):
+            ask(app, f"Question {number}")
+        assert not app.warning
+    ask(page, "One more?")
+    assert page.session_state["bank"].asked == []
+    assert "come back tomorrow" in page.warning[0].value
+
+
+def test_a_new_day_starts_at_zero(page, monkeypatch):
+    for visitor in range(4):
+        app = new_visitor()
+        for number in range(10):
+            ask(app, f"Question {number}")
+
+    class Tomorrow(datetime.date):
+        @classmethod
+        def today(cls):
+            return cls(2099, 1, 1)
+
+    monkeypatch.setattr(datetime, "date", Tomorrow)
+    ask(page, "Good morning?")
+    assert page.session_state["bank"].asked == ["Good morning?"]
+
+
+def test_a_very_long_question_cannot_be_typed(page):
+    assert page.chat_input[0].proto.max_chars == 500

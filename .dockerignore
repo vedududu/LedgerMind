@@ -1,0 +1,16 @@
+# Never goes into the box: secrets first
+.env
+
+# Built again inside the box
+.venv
+data/raw
+data/chroma
+data/*.db*
+**/__pycache__
+
+# Not needed inside
+.git
+.github
+.pytest_cache
+learn
+*.pdf

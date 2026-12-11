@@ -1,16 +1,15 @@
 # LedgerMind - Python libraries this project needs
 # Install them all with:  python -m pip install -r requirements.txt
 
-# Also look in PyTorch's CPU-only shop: the small torch without GPU parts (~200 MB instead of GBs)
---extra-index-url https://download.pytorch.org/whl/cpu
-
 pandas==3.1.2          # reads the raw data files and cleans the tables
 openai==3.63.0         # talks to the AI (Groq speaks the same language as OpenAI)
 python-dotenv==1.2.4   # reads the secret Groq key from the .env file
 sqlglot==30.37.0       # reads SQL properly, so the guardrails can check the AI's queries
 
 # Part B: searching the policy documents (same versions as the hybrid-rag project)
-torch==2.14.1+cpu              # runs the two small AI models on the computer's processor
+# torch runs the two small AI models. On Linux we name the small CPU-only file, because the normal one is several GB
+torch==2.14.1 ; sys_platform != "linux"
+torch @ https://download.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl ; sys_platform == "linux"
 transformers==5.20.2           # the model code that sentence-transformers is built on
 sentence-transformers==6.2.0   # embedder (text -> 384 numbers) and reranker (scores question + chunk)
 chromadb==1.5.9                # vector database: stores chunks + numbers, finds the closest by meaning

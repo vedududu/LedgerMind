@@ -6,10 +6,7 @@ backgroundColor = "#0f120c"
 secondaryBackgroundColor = "#1a2113"
 textColor = "#eef3e6"
 
-# Only this computer can open the page. Without this line, anyone on the same Wi-Fi could try to.
 [server]
-address = "localhost"
-
 # Do not watch our files for changes: the watcher trips over the AI library and fills the terminal with errors
 fileWatcherType = "none"
 

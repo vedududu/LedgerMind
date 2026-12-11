@@ -1,9 +1,10 @@
 """Tests for the front door: the three pages together, as one visitor sees them. The practice bank is a fake."""
 
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from src.product import practice_bank
+from src.product import get_ready, practice_bank
 from src.team.combiner import final_answer
 
 
@@ -35,10 +36,16 @@ class FakeBank:
         return practice_bank.Path("no such notebook.db")
 
 
+getting_ready = []  # every time the website got itself ready
+
+
 @pytest.fixture
 def site(monkeypatch):
     FakeBank.opened.clear()
     monkeypatch.setattr(practice_bank, "PracticeBank", FakeBank)
+    monkeypatch.setattr(get_ready, "get_ready", lambda: getting_ready.append("now"))
+    getting_ready.clear()
+    st.cache_resource.clear()
     return AppTest.from_file("../streamlit_app.py", default_timeout=30).run()
 
 
@@ -63,6 +70,7 @@ def test_a_visitor_keeps_the_same_bank_on_every_page(site):
 def test_another_visitor_gets_another_bank(site):
     AppTest.from_file("../streamlit_app.py", default_timeout=30).run()
     assert len(FakeBank.opened) == 2
+    assert getting_ready == ["now"]  # but the website gets ready only once, for everybody
 
 
 def test_the_whole_story_ask_then_approve_then_back_to_the_chat(site):

@@ -3,6 +3,8 @@
 It is one page of the website. Run the website:  python -m streamlit run streamlit_app.py
 """
 
+from datetime import date
+
 import streamlit as st
 
 from src.team.supervisor import WAITING
@@ -14,6 +16,11 @@ EXAMPLES = [
 ]
 DESKS = {"sql": "records desk", "docs": "policies desk", "actions": "actions desk"}
 SORRY = "Something went wrong on our side. The AI may be busy: please wait a minute and try again."
+
+# The free AI allows about 50 questions a day for the whole website, so nobody may use them all up
+VISITOR_LIMIT = 10
+DAILY_LIMIT = 40
+LONGEST_QUESTION = 500  # letters
 
 
 def details(case):
@@ -46,6 +53,25 @@ def show_answer(case):
                     st.text(source)
 
 
+@st.cache_resource
+def counter():
+    """How many questions ALL visitors asked today. Every visitor gets this same counter."""
+    return {"day": None, "questions": 0}
+
+
+def limit_reached():
+    """Count this question. If it is one too many, return the message to show instead."""
+    today = counter()
+    if today["day"] != date.today():
+        today.update(day=date.today(), questions=0)
+    if len(talk) >= VISITOR_LIMIT:
+        return f"You have asked {VISITOR_LIMIT} questions, the limit for one visit. Thank you for trying LedgerMind!"
+    if today["questions"] >= DAILY_LIMIT:
+        return "LedgerMind has answered all its free questions for today. Please come back tomorrow."
+    today["questions"] += 1
+    return None
+
+
 def pick(example):
     st.session_state["picked"] = example
 
@@ -56,7 +82,7 @@ talk = st.session_state.setdefault("talk", [])  # everything asked so far: (ques
 st.title("LedgerMind")
 st.caption("An AI office for a pretend bank. It looks up records, reads the bank's rules, and asks a person before it changes anything.")
 
-question = st.chat_input("Ask about the bank") or st.session_state.pop("picked", None)
+question = st.chat_input("Ask about the bank", max_chars=LONGEST_QUESTION) or st.session_state.pop("picked", None)
 
 if not talk and not question:
     st.write("Try one of these:")
@@ -73,7 +99,11 @@ if question:
     with st.chat_message("user"):
         st.text(question)
     with st.chat_message("assistant"):
-        with st.spinner("The office is working. The first question can take up to a minute..."):
-            case = bank.ask(question)
-        show_answer(case)
-    talk.append((question, case))
+        too_many = limit_reached()
+        if too_many:
+            st.warning(too_many)
+        else:
+            with st.spinner("The office is working. The first question can take up to a minute..."):
+                case = bank.ask(question)
+            show_answer(case)
+            talk.append((question, case))
