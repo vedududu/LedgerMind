@@ -9,7 +9,7 @@ import streamlit as st
 
 from src.team.trace import FOOTNOTE, all_cases, by_desk, priced, steps_of
 
-LIME = "#B8F34A"
+TEAL = "#2FE0C8"
 COLUMNS = {
     "desk": "Desk",
     "seconds": st.column_config.NumberColumn("Seconds", format="%.1f"),
@@ -46,7 +46,7 @@ desks = priced(by_desk(notebook))
 left, right = st.columns(2)
 for column, name, title in [(left, "seconds", "Average seconds for one job"), (right, "paise", "Average paise for one job")]:
     column.subheader(title)
-    column.bar_chart(desks, x="desk", y=name, x_label="", y_label="", color=LIME, horizontal=True, sort=f"-{name}", height=280)
+    column.bar_chart(desks, x="desk", y=name, x_label="", y_label="", color=TEAL, horizontal=True, sort=f"-{name}", height=280)
 
 st.header("One case")
 words = {case["case_id"]: f"{case['started_at']} · {case['question']}" for case in cases}

@@ -36,8 +36,8 @@ class PracticeBank:
         propose = partial(propose, block=partial(check_block, **mine), refund=partial(check_refund, **mine))
         self.team = build_supervisor_graph(propose=propose, act=partial(carry_out, **mine), trace_db=self.trace, **desks)
 
-    def ask(self, question):
-        return ask_supervisor(question, app=self.team)
+    def ask(self, question, on_step=None):
+        return ask_supervisor(question, app=self.team, on_step=on_step)
 
     def waiting(self):
         return waiting_cases(app=self.team)

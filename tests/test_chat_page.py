@@ -23,8 +23,10 @@ class FakeBank:
     def __init__(self):
         self.asked, self.waits = [], [{"case_id": "case-1"}]
 
-    def ask(self, question):
+    def ask(self, question, on_step=None):
         self.asked.append(question)
+        on_step("supervisor", "working")
+        on_step("supervisor", "done")
         visited, final = CASES.get(question, ([], final_answer("", "out_of_scope", "cannot_answer", "I can only help with the bank.")))
         return {"case_id": "case-1", "visited": visited, "final": final}
 
@@ -157,3 +159,39 @@ def test_a_new_day_starts_at_zero(page, monkeypatch):
 
 def test_a_very_long_question_cannot_be_typed(page):
     assert page.chat_input[0].proto.max_chars == 500
+
+
+def maps(page):
+    return [m.value for m in page.markdown if 'class="flow"' in m.value]
+
+
+def test_there_is_only_one_map_and_it_shows_the_newest_question(page):
+    assert maps(page) == []  # nothing was asked yet
+    ask(page, "Block card 7, stolen.")
+    ask(page, "How many gold cards are there?")
+    assert len(maps(page)) == 1 and "<b>Answer</b><small>ready</small>" in maps(page)[0]
+    page.run()
+    assert len(maps(page)) == 1 and "<b>Answer</b><small>ready</small>" in maps(page)[0]
+
+
+def test_the_map_of_the_office_shows_who_worked(page):
+    ask(page, "How many gold cards are there?")
+    assert len(maps(page)) == 1
+    assert "<b>Supervisor</b><small>done in 0.0 s</small>" in maps(page)[0]
+    assert "<b>Answer</b><small>ready</small>" in maps(page)[0]
+    page.run()
+    assert len(maps(page)) == 1 and "done in 0.0 s" in maps(page)[0]  # it stays on the page
+
+
+@pytest.mark.parametrize("question, last_box", [("Block card 7, stolen.", "<b>You</b><small>must say yes first</small>"),
+                                                ("Break!", "<b>Answer</b><small>not this time</small>")])
+def test_the_map_ends_the_way_the_question_ended(page, question, last_box):
+    ask(page, question)
+    assert last_box in maps(page)[0]
+
+
+def test_after_the_decision_the_map_says_so(page):
+    ask(page, "Block card 7, stolen.")
+    page.session_state["bank"].waits.clear()
+    page.run()
+    assert "<b>You</b><small>decided</small>" in maps(page)[0]

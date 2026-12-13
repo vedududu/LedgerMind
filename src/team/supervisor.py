@@ -186,12 +186,24 @@ def put_away(app, case):
     return case
 
 
-def ask_supervisor(question, app=None, max_steps=MAX_STEPS):
+def run_and_tell(app, start, run_settings, on_step):
+    """Run the graph. on_step(desk, state) hears at once when a desk starts ("working"), finishes ("done") or pauses ("waiting")."""
+    for kind, news in app.stream(start, run_settings, stream_mode=["values", "tasks"]):
+        if kind == "values":
+            case = news  # the whole case so far; the last one is the finished case
+        elif "input" in news:
+            on_step(news["name"], "working")
+        else:
+            on_step(news["name"], "waiting" if news["interrupts"] else "done")
+    return case
+
+
+def ask_supervisor(question, app=None, max_steps=MAX_STEPS, on_step=None):
     """Run one question through the team. Returns the whole case: case id, decision, slips, desks asked, final answer."""
     app, case_id = app or the_team(), f"case-{uuid.uuid4().hex[:8]}"
     start = {"case_id": case_id, "question": question, "slips": [], "visited": []}
     try:
-        case = app.invoke(start, settings(case_id, max_steps))
+        case = run_and_tell(app, start, settings(case_id, max_steps), on_step or (lambda desk, state: None))
     except GraphRecursionError:  # the emergency brake: stop, and say so honestly
         case = start | {"decision": {}, "final": final_answer(question, "", "error", TOO_MANY_STEPS)}
     except AIBusy as busy:  # nobody could even choose a desk

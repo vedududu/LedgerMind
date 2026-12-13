@@ -16,7 +16,7 @@ class FakeBank:
         self.cases, self.log = [], []
         FakeBank.opened.append(self)
 
-    def ask(self, question):
+    def ask(self, question, on_step=None):
         self.cases.append({"case_id": "case-1", "question": question, "message": "Block card 7.", "problems": []})
         return {"case_id": "case-1", "visited": ["actions"], "final": final_answer(question, "action", "waiting_for_approval", "Block card 7.")}
 
@@ -54,7 +54,7 @@ def go_to(site, page):
     assert not site.exception
 
 
-@pytest.mark.parametrize("page, title", [("chat_page", "LedgerMind"), ("approvals_page", "Approvals"), ("trace_page", "Trace")])
+@pytest.mark.parametrize("page, title", [("chat_page", "What would you like to know today?"), ("approvals_page", "Approvals"), ("trace_page", "Trace")])
 def test_every_page_opens(site, page, title):
     go_to(site, page)
     assert site.title[0].value == title
@@ -71,6 +71,43 @@ def test_another_visitor_gets_another_bank(site):
     AppTest.from_file("../streamlit_app.py", default_timeout=30).run()
     assert len(FakeBank.opened) == 2
     assert getting_ready == ["now"]  # but the website gets ready only once, for everybody
+
+
+def popup(site):
+    return [link.proto.label for link in site.get("page_link")]
+
+
+def test_a_popup_leads_to_the_approvals_page_while_something_waits(site):
+    assert popup(site) == []
+    site.chat_input[0].set_value("Block card 7, stolen.").run()
+    assert popup(site) == ["**1** waiting for your yes"]
+    go_to(site, "approvals_page")
+    assert popup(site) == []  # you are already there
+    site.session_state["bank"].cases.clear()  # decided
+    go_to(site, "chat_page")
+    assert popup(site) == []
+
+
+def cards(site):
+    return ["float" if 'class="hire float"' in m.value else "popup" for m in site.markdown if 'class="hire' in m.value]
+
+
+def test_the_left_panel_tells_recruiters_what_this_is(site):
+    panel = [m.value for m in site.markdown if 'class="side left"' in m.value]
+    assert len(panel) == 1
+    assert all(score in panel[0] for score in ["60/60", "43/44", "39/40", "20/20", "23/24", "0/10"])
+    go_to(site, "trace_page")
+    assert not [m.value for m in site.markdown if 'class="side left"' in m.value]
+
+
+def test_the_card_for_recruiters_is_there_but_not_on_the_wide_trace_page(site):
+    assert cards(site) == ["float"]  # no popup before the first answer
+    site.chat_input[0].set_value("Block card 7, stolen.").run()
+    assert cards(site) == ["float", "popup"]
+    go_to(site, "approvals_page")
+    assert cards(site) == ["float"]
+    go_to(site, "trace_page")
+    assert cards(site) == []
 
 
 def test_the_whole_story_ask_then_approve_then_back_to_the_chat(site):

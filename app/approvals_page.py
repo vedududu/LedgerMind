@@ -44,7 +44,6 @@ def case_form(case):
 
 bank = st.session_state["bank"]
 
-st.html('<style>[data-testid="stBaseButton-primaryFormSubmit"] * {color: #10130d}</style>')  # dark words on the lime button
 st.title("Approvals")
 st.caption("The AI proposes, the bank's rules check, and a person decides. Here, that person is you. "
            "This bank is yours alone: nothing you do here reaches another visitor.")

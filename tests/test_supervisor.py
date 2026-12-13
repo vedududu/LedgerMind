@@ -6,6 +6,7 @@ from functools import partial
 
 import pytest
 
+from src.actions.actions_desk import proposal
 from src.team.combiner import NOT_ANSWERED, OUT_OF_SCOPE, combine
 from src.team.reply import make_reply
 from src.team.router import decision
@@ -150,3 +151,31 @@ def test_the_diagram_shows_the_choices():
     for arrow in ["__start__ --> supervisor", "supervisor -.-> sql_desk", "supervisor -.-> docs_desk",
                   "supervisor -.-> combine", "sql_desk -.-> docs_desk", "docs_desk -.-> sql_desk", "combine --> __end__"]:
         assert arrow in diagram
+
+
+def news_from(app, question=Q):
+    """Everything on_step hears, in order."""
+    news = []
+    ask_supervisor(question, app=app, on_step=lambda desk, state: news.append((desk, state)))
+    return news
+
+
+def test_the_watcher_hears_every_desk_start_and_finish():
+    sql, docs, _ = fake_desks()
+    app = build_supervisor_graph(route=fake_router(decision("sql", sql_question=Q)), sql=sql, docs=docs)
+    assert news_from(app) == [("supervisor", "working"), ("supervisor", "done"), ("sql_desk", "working"), ("sql_desk", "done"),
+                              ("combine", "working"), ("combine", "done")]
+
+
+def test_the_watcher_hears_both_desks_start_before_one_finishes():
+    sql, docs, _ = fake_desks()
+    app = build_supervisor_graph(route=fake_router(decision("both", sql_question=Q, docs_question=Q)), sql=sql, docs=docs,
+                                 combine_slips=partial(combine, ask=fake_join))
+    heard = news_from(app)[2:6]
+    assert sorted(heard[:2]) == [("docs_desk", "working"), ("sql_desk", "working")]
+    assert sorted(heard[2:]) == [("docs_desk", "done"), ("sql_desk", "done")]
+
+
+def test_the_watcher_hears_that_an_action_waits_for_a_person():
+    app = build_supervisor_graph(route=fake_router(decision("action")), propose=lambda question: proposal(question, "ready_for_approval", "Block card 7."))
+    assert news_from(app)[-2:] == [("approval", "working"), ("approval", "waiting")]

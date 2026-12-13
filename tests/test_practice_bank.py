@@ -119,3 +119,9 @@ def test_the_folder_disappears_when_the_visitor_leaves(open_bank):
     del bank
     gc.collect()  # Python's cleaner: usually it comes by itself
     assert not folder.exists()
+
+
+def test_the_page_can_watch_the_desks_work(open_bank):
+    news = []
+    open_bank().ask("Block card 7, stolen.", on_step=lambda desk, state: news.append((desk, state)))
+    assert news[0] == ("supervisor", "working") and news[-1] == ("approval", "waiting")

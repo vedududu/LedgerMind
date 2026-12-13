@@ -1,10 +1,16 @@
-# The look of the web pages: the project's dark theme with neon lime
+# The look of the web pages: a night-blue bank with teal light. The glass itself is in app/look.py
 [theme]
 base = "dark"
-primaryColor = "#B8F34A"
-backgroundColor = "#0f120c"
-secondaryBackgroundColor = "#1a2113"
-textColor = "#eef3e6"
+primaryColor = "#2FE0C8"
+backgroundColor = "#050813"
+secondaryBackgroundColor = "#0F1626"
+textColor = "#EEF3FC"
+font = "Sora:https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&display=swap"
+baseRadius = "large"
+
+[client]
+# Visitors do not need Streamlit's own buttons
+toolbarMode = "minimal"
 
 [server]
 # Do not watch our files for changes: the watcher trips over the AI library and fills the terminal with errors
