@@ -116,6 +116,29 @@ def test_our_raw_errors_stay_private(page):
     assert "org_secret123" not in str([words(page), page.warning[0].value])
 
 
+def test_a_new_answer_types_itself_out_and_ends_complete(page, monkeypatch):
+    shown = []  # every text the page draws: in a box (box.text) or straight onto the page (st.text)
+    box_text, page_text = st.delta_generator.DeltaGenerator.text, st.text
+    monkeypatch.setattr(st.delta_generator.DeltaGenerator, "text",
+                        lambda self, body, **kw: shown.append(body) or box_text(self, body, **kw))
+    monkeypatch.setattr(st, "text", lambda body, **kw: shown.append(body) or page_text(body, **kw))
+    long_answer = "First line\n" + " ".join(f"word{n}" for n in range(100))
+    CASES["Tell me a long story."] = (["docs"], final_answer("", "docs", "answered", long_answer, "high", ["A > B"]))
+    try:
+        ask(page, "Tell me a long story.")
+    finally:
+        del CASES["Tell me a long story."]
+    typed = [body for body in shown if body.startswith("First line")]
+    assert 2 < len(typed) <= 41                     # a few words at a time, but never too many redraws
+    assert all(body.endswith(" ▌") for body in typed[:-1])
+    assert all(long_answer.startswith(body.removesuffix(" ▌")) for body in typed)  # line breaks kept while typing
+    assert typed[-1] == long_answer                 # the end is the whole answer, exactly, line break included
+    assert words(page)[1] == long_answer
+    shown.clear()
+    page.run()                                      # an old answer is simply there again, not typed again
+    assert [body for body in shown if body.startswith("First line")] == [long_answer]
+
+
 def test_links_and_pictures_stay_plain_words(page):
     ask(page, "![x](http://thief.com/a.png)")
     assert words(page)[:2] == ["![x](http://thief.com/a.png)", "[click](http://thief.com)"]

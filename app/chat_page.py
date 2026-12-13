@@ -24,6 +24,11 @@ VISITOR_LIMIT = 10
 DAILY_LIMIT = 40
 LONGEST_QUESTION = 500  # letters
 
+# A new answer appears a few words at a time, like a chat app. It is already checked: this is only how it is shown
+TYPING_UPDATES = 40     # at most this many redraws, however long the answer
+TYPING_PAUSE = 0.05     # seconds between redraws: even a long answer is fully there in about 2 s
+CURSOR = " ▌"
+
 
 def details(case):
     """The small grey line under an answer: who worked on it, and how sure the office is."""
@@ -45,12 +50,26 @@ def ending(case):
     return "failed" if status == "error" else "done"
 
 
-def show_answer(case):
+def type_out(text):
+    """Show the text a few words at a time. Still st.text, so links and pictures stay plain words."""
+    box = st.empty()
+    words = text.split(" ")
+    step = max(1, -(-len(words) // TYPING_UPDATES))  # words per redraw, rounded up
+    for end in range(step, len(words), step):
+        box.text(" ".join(words[:end]) + CURSOR)
+        time.sleep(TYPING_PAUSE)
+    box.text(text)  # the last redraw is always the whole answer, exactly as the office wrote it
+
+
+def show_answer(case, typing=False):
     final = case["final"]
     if final["status"] == "error":  # never show a stranger our raw error messages
         st.warning(SORRY)
         return
-    st.text(final["answer"])  # st.text shows the AI's words exactly as they are: no links, no pictures
+    if typing:
+        type_out(final["answer"])
+    else:
+        st.text(final["answer"])  # st.text shows the AI's words exactly as they are: no links, no pictures
     if final["status"] == WAITING:
         if still_waits(case):
             st.info("Nothing has been done yet. A person must say yes first. That is you: open the Approvals page.")
@@ -142,5 +161,5 @@ if question:
         else:
             with st.spinner("The office is working. The first question can take up to a minute..."):
                 case, steps = ask_and_watch(question, place)
-            show_answer(case)
+            show_answer(case, typing=True)  # only the new answer types itself out; old ones are simply there
             talk.append((question, case, steps))

@@ -270,7 +270,7 @@ LEFT_PANEL = f"""<div class="side left">
 </div>"""
 BUILT_SHEET = f"""<div class="sheet"><div class="label">Built with</div><div class="chips">
 <span>LangGraph</span><span>Groq</span><span>SQLite</span><span>ChromaDB</span><span>BM25</span><span>Streamlit</span>
-<span>FastAPI</span><span>MCP</span><span>Docker</span><span>GitHub Actions</span><span>625 tests</span></div>
+<span>FastAPI</span><span>MCP</span><span>Docker</span><span>GitHub Actions</span><span>626 tests</span></div>
 <a class="link" href="{GITHUB}" target="_blank">Source code on GitHub ↗</a></div>"""
 SAFE_SHEET = """<div class="sheet right-safe"><div class="label">Safe by design</div><ol class="safe">
 <li>The database is read-only</li><li>The AI only proposes</li><li>The bank's rules check every proposal</li>
